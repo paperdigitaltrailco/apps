@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Profit Desk</title>
+<style>
+/* PaperDigitalTrailCo app kit — shared design system. Apps set the --accent family per colorway in app.css. */
+:root{
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-ui);
+  --bg:#f7f5f1; --surface:#ffffff; --surface-2:#f1eee8; --ink:#1f2328; --ink-2:#5b6169; --line:#e4dfd6;
+  --accent:#4f7a64; --accent-ink:#ffffff; --accent-soft:#e3ece6;
+  --good:#2f7a4f; --good-soft:#e2f1e7; --warn:#a8641a; --warn-soft:#f8ecdc; --bad:#b3342f; --bad-soft:#f8e1df;
+  --c1:var(--accent); --c2:#c9a46a; --c3:#8aa7c2; --c4:#c98b8b; --c5:#9b8ec4; --c6:#7fb0a3; --c7:#d4b483; --c8:#a3a3a3;
+  --radius:14px; --radius-sm:9px; --shadow:0 1px 2px rgba(20,20,20,.05),0 6px 20px rgba(20,20,20,.05);
+  --side:236px;
+  color-scheme: light;
+}
+[data-night="1"]{
+  --bg:#15171a; --surface:#1d2024; --surface-2:#24282d; --ink:#eceef0; --ink-2:#a3a9b1; --line:#30353b;
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, #1d2024);
+  --good:#5fc48a; --good-soft:#1f3328; --warn:#e0a259; --warn-soft:#3a2c1b; --bad:#ef7a72; --bad-soft:#3d2321;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.15;font-weight:650}
+h1{font-size:28px} h2{font-size:19px} h3{font-size:15px}
+.muted{color:var(--ink-2)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+
+/* Shell */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100%}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-family:var(--font-display)}
+.brand b{display:block;font-family:var(--font-display);font-size:16px}
+.brand span{display:block;font-size:12.5px;color:var(--ink-2)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:550}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.nav svg{width:18px;height:18px;flex:none}
+.side-foot{margin-top:auto;font-size:12px;color:var(--ink-2);padding:0 6px}
+.main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1180px;width:100%}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.page-head p{margin:4px 0 0;color:var(--ink-2)}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{flex:none}
+  .brand > div:not(.brand-mark),.side-foot{display:none}
+  .nav{flex-direction:row;flex:1;min-width:0;overflow-x:auto;gap:2px;scrollbar-width:none;justify-content:space-between}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:none;white-space:nowrap;padding:8px 10px}
+  .nav a:last-child{margin-right:2px}
+  .side{padding-right:14px}
+  .nav a span{display:none}
+  .nav a[aria-current="page"] span{display:inline}
+  .main{padding:18px 14px 60px}
+}
+
+/* Surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi.hero{background:var(--accent-soft);border-color:transparent}
+.kpi label{display:block;font-size:12.5px;color:var(--ink-2);font-weight:550}
+.kpi b{display:block;font-family:var(--font-display);font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+
+/* Controls */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:38px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:30px;padding:4px 10px;font-size:13px}
+.btn svg{width:16px;height:16px}
+.btn:focus-visible,.nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea,input.inline,select.inline{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 11px;font-size:16px;width:100%}
+.field .hint{font-size:12.5px;color:var(--ink-2)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+
+/* Status */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.accent{background:var(--accent-soft);color:var(--ink)}
+.progress{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.progress.over>span{background:var(--bad)}
+
+/* Lists & tables */
+.list{width:100%;border-collapse:collapse}
+.list th{font-size:12.5px;text-align:left;color:var(--ink-2);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.list td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.list tr:last-child td{border-bottom:0}
+.list td.r,.list th.r{text-align:right}
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.items{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .grow{flex:1}
+.empty{text-align:center;padding:28px 12px;color:var(--ink-2)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-display);font-size:17px;margin-bottom:4px}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(15,17,20,.38);display:grid;place-items:center;padding:16px;z-index:50;animation:fade .14s ease}
+.modal{background:var(--surface);border-radius:18px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{margin-bottom:14px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;animation:rise .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Charts */
+.chart{width:100%;display:block}
+.chart text{fill:var(--ink-2);font-size:11.5px;font-family:var(--font-ui)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{border:2px solid transparent;border-radius:12px;padding:4px;background:none;cursor:pointer;text-align:center;font-size:12.5px;color:var(--ink-2)}
+.swatch i{display:block;width:64px;height:38px;border-radius:9px;margin-bottom:4px}
+.swatch[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-weight:550}
+
+</style>
+<style>
+/* Shop Profit Desk — a calm, precise bookkeeping look on top of the shared kit. */
+
+/* ---------- tokens (light only, so night mode keeps the kit's dark palette) ---------- */
+html:not([data-night="1"]) {
+  --bg: #f4f5f2;
+  --surface: #ffffff;
+  --surface-2: #eef0eb;
+  --ink: #1a211f;
+  --ink-2: #5c6764;
+  --line: #e1e5df;
+  --good: #1f7a54;
+  --good-soft: #e0f1e8;
+  --warn: #99600f;
+  --warn-soft: #f8ecd6;
+  --bad: #b3342f;
+  --bad-soft: #f9e3e0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(22, 34, 30, 0.04), 0 14px 30px -20px rgba(22, 34, 30, 0.24);
+}
+html:not([data-night="1"]) body {
+  background-image: radial-gradient(1000px 460px at 85% -14%, #e9f1ec 0%, rgba(244, 245, 242, 0) 62%);
+  background-repeat: no-repeat;
+}
+
+/* ---------- colorways (accent + a chart family that reads well with it) ---------- */
+[data-colorway="spruce"]   { --accent:#2f6f62; --accent-ink:#fff; --accent-soft:#e0ebe8; --c2:#d9a441; --c3:#6c8fb3; --c4:#c47a7a; --c5:#9a86c0; --c6:#7fb5a8; --c7:#cdb88e; --c8:#c6d3cf; }
+[data-colorway="clay"]     { --accent:#b4613f; --accent-ink:#fff; --accent-soft:#f5e6df; --c2:#6f9a8c; --c3:#d4a85a; --c4:#8a8fb5; --c5:#c98a8a; --c6:#6fa3b0; --c7:#d9c3a3; --c8:#ddd0c7; }
+[data-colorway="ink"]      { --accent:#3b5b8c; --accent-ink:#fff; --accent-soft:#e3e8f1; --c2:#e0a458; --c3:#7fb59a; --c4:#c47a8a; --c5:#9a86c0; --c6:#6fb0c0; --c7:#d3bf92; --c8:#cdd3de; }
+[data-colorway="plum"]     { --accent:#7a4e7e; --accent-ink:#fff; --accent-soft:#f0e6ef; --c2:#e0a458; --c3:#7ba58f; --c4:#6f8fb3; --c5:#c98a7a; --c6:#8fb0a8; --c7:#d9c3a3; --c8:#d9d0d9; }
+[data-colorway="graphite"] { --accent:#4a4f57; --accent-ink:#fff; --accent-soft:#e6e7e8; --c2:#d9a441; --c3:#6c9bb5; --c4:#c47a7a; --c5:#8fb08a; --c6:#9a86c0; --c7:#cdb88e; --c8:#cfd2d6; }
+[data-night="1"] { --accent-soft: color-mix(in srgb, var(--accent) 24%, #1d2024); }
+
+/* ---------- typography & shell ---------- */
+h1 { font-size: clamp(26px, 3vw, 32px); font-weight: 700; letter-spacing: -0.025em; }
+h2 { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.page-head { margin-bottom: 18px; align-items: center; }
+.page-head p { font-size: 14.5px; }
+.brand b { letter-spacing: -0.01em; }
+.sub { display: block; font-size: 12.5px; color: var(--ink-2); margin: 3px 0 0; line-height: 1.4; font-weight: 400; }
+.num { font-variant-numeric: tabular-nums; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.nowrap { white-space: nowrap; }
+.footnote { font-size: 12.5px; color: var(--ink-2); margin: 16px 2px 0; }
+.card { padding: 20px 22px; }
+.card-head { align-items: flex-start; margin-bottom: 18px; }
+.card-head h2 { line-height: 1.2; }
+.card-head { flex-wrap: wrap; }
+.card-head > div { flex: 1 1 240px; }
+.card-head > .btn { flex: none; white-space: nowrap; }
+.show-sm, .sub.show-sm { display: none; }
+
+/* money: big number, smaller cents */
+.amt { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.amt .cents { font-size: 0.56em; font-weight: 600; opacity: 0.72; letter-spacing: 0; margin-left: 1px; }
+
+/* ---------- dashboard ---------- */
+.dash-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.month-select, select.month-select { width: auto; min-width: 150px; padding: 7px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.period-cap { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.seg button { white-space: nowrap; }
+
+.kpi-board { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { border-radius: var(--radius); padding: 16px 18px 15px; box-shadow: var(--shadow); }
+.kpi label { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 650; }
+.kpi b { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-top: 8px; }
+.kpi small { margin-top: 6px; font-size: 12.5px; }
+.kpi.hero {
+  grid-row: span 2; display: flex; flex-direction: column; padding: 22px 24px 18px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 82%, #000) 0%, var(--accent) 62%, color-mix(in srgb, var(--accent) 88%, #fff) 100%);
+  color: var(--accent-ink); border-color: transparent;
+  box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+.kpi.hero label { color: inherit; opacity: 0.82; }
+.kpi.hero b { font-size: clamp(42px, 4.6vw, 58px); letter-spacing: -0.035em; margin-top: 12px; }
+.kpi.hero small { color: inherit; opacity: 0.82; font-size: 13.5px; margin-top: 10px; }
+.hero-foot { margin-top: auto; padding-top: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; opacity: 0.9; letter-spacing: 0.02em; }
+.spark { width: 100%; max-width: 300px; height: auto; overflow: visible; }
+.spark-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-area { fill: currentColor; opacity: 0.14; }
+.spark-dot { fill: currentColor; }
+.kpi.hero.loss { background: var(--bad-soft); color: var(--bad); box-shadow: var(--shadow); }
+.kpi.hero.loss label, .kpi.hero.loss small { opacity: 0.9; }
+
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.chart-wrap { margin-top: 2px; }
+.fee-card .legend { display: none; }
+.donut-wrap { display: flex; justify-content: center; margin: 2px 0 10px; }
+.fee-list { display: flex; flex-direction: column; }
+.fee-line { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 42px; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.fee-line i { width: 10px; height: 10px; border-radius: 3px; display: block; }
+.fee-line b { font-weight: 650; }
+.fee-line em { font-style: normal; color: var(--ink-2); text-align: right; font-size: 12.5px; }
+
+.welcome { text-align: center; padding: 52px 24px 44px; max-width: 640px; margin: 20px auto 0; }
+.welcome h2 { font-size: 26px; letter-spacing: -0.02em; margin-bottom: 8px; }
+.welcome p { max-width: 46ch; margin: 0 auto 6px; }
+.welcome-mark { width: 60px; height: 60px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin: 0 auto 16px; }
+.welcome-mark svg { width: 28px; height: 28px; }
+html[data-night="1"] .welcome-mark { color: var(--ink); }
+.empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 14px; }
+
+/* ---------- tables ---------- */
+.list th { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 650; padding: 8px 10px; }
+.list td { padding: 12px 10px; }
+.list td b { font-weight: 600; }
+.list td .sub { margin-top: 2px; }
+.list tbody tr.row-click { cursor: pointer; }
+.list tbody tr.row-click:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.list tbody tr.row-click:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.list tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; background: var(--surface-2); }
+.list tfoot td:first-child { border-bottom-left-radius: 10px; }
+.list tfoot td:last-child { border-bottom-right-radius: 10px; }
+.pill.tiny { font-size: 11px; padding: 1px 8px; margin-left: 8px; vertical-align: 1px; }
+.qty-inline { color: var(--ink-2); font-weight: 600; }
+
+.filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding: 7px 12px; border-radius: 10px; font-size: 14px; }
+.strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.strip-stat { display: flex; flex-direction: column; gap: 1px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 14px; min-width: 104px; }
+.strip-stat span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 650; color: var(--ink-2); }
+.strip-stat b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.strip-stat.good b { color: var(--good); }
+.strip-stat.bad b { color: var(--bad); }
+
+.exp-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.actions-col { width: 48px; text-align: right; }
+.btn.icon-only { padding: 4px 8px; color: var(--ink-2); }
+.btn.icon-only:hover { color: var(--bad); }
+.cat-card { position: sticky; top: 20px; }
+.cat-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.cat-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 14px; }
+.cat-top b { font-weight: 650; }
+.cat-row .progress { height: 6px; }
+.cat-total { display: flex; justify-content: space-between; padding-top: 14px; font-size: 16px; font-weight: 700; }
+
+/* ---------- settings ---------- */
+.fee-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.fee-item label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+.fee-item .hint { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 5px; }
+.unit-input { position: relative; display: flex; align-items: center; }
+.unit-input input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 38px 9px 11px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.unit-input .unit { position: absolute; right: 13px; color: var(--ink-2); font-weight: 600; pointer-events: none; }
+
+/* ---------- modals ---------- */
+.modal.modal-wide { width: min(920px, 100%); }
+.sale-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 26px; }
+.check-row { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; margin-top: 2px; }
+.check-row input { margin-top: 3px; flex: none; }
+.check-row b { display: block; font-size: 14px; }
+.check-row small { display: block; color: var(--ink-2); font-size: 12.5px; margin-top: 1px; }
+.fee-panel { background: var(--surface-2); border-radius: 14px; padding: 16px 18px 14px; align-self: start; }
+.fee-panel h3 { margin-bottom: 6px; font-size: 14px; }
+.fp-row { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; font-size: 13.5px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.fp-row small { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 400; }
+.fp-row b { font-weight: 600; white-space: nowrap; }
+.fp-row.strong { font-weight: 650; }
+.fp-row.strong b { font-weight: 700; }
+.fp-row.total { margin-top: 4px; padding-top: 10px; border-top: 2px solid var(--line); border-bottom: 0; font-size: 16px; font-weight: 700; }
+.fp-row.total b { font-size: 18px; font-weight: 700; }
+.fp-row.total.good b { color: var(--good); }
+.fp-row.total.bad b { color: var(--bad); }
+.fp-notes { margin: 12px 0 0; padding-left: 17px; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+.fp-notes li { margin-bottom: 4px; }
+.imp p { margin: 0 0 10px; }
+.imp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.imp-stat { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+.imp-stat b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.imp-stat span { font-size: 12.5px; color: var(--ink-2); }
+.imp-row { display: flex; gap: 16px; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.imp-row span { color: var(--ink-2); flex: none; }
+.imp-row b { font-weight: 600; text-align: right; }
+.imp-new { margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* ---------- tablet / phone ---------- */
+@media (max-width: 1040px) {
+  .kpi-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi.hero { grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+  .kpi.hero > * { flex: none; }
+  .kpi.hero .hero-foot { margin: 0; padding: 0; flex: 1 1 200px; max-width: 260px; }
+  .dash-grid, .exp-grid { grid-template-columns: minmax(0, 1fr); }
+  .cat-card { position: static; }
+}
+@media (max-width: 760px) {
+  .sale-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .fee-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .hide-sm { display: none; }
+  .show-sm { display: inline; }
+  .sub.show-sm { display: block; }
+  .page-head h1 { font-size: 26px; }
+  .kpi-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 13px 14px; }
+  .kpi b { font-size: 23px; }
+  .kpi.hero { padding: 18px 18px 16px; display: flex; flex-direction: column; align-items: stretch; }
+  .kpi.hero b { font-size: 44px; }
+  .kpi.hero .hero-foot { margin-top: 14px; padding-top: 0; max-width: none; flex: none; }
+  .dash-controls .seg { display: flex; width: 100%; }
+  .dash-controls .seg button { flex: 1; padding: 7px 4px; font-size: 13px; }
+  .month-select { flex: 1; }
+  .period-cap { margin-left: 0; width: 100%; order: 3; }
+  .card { padding: 16px 16px; }
+  .filters .month-select { flex: 0 1 46%; min-width: 0; }
+  input.search { max-width: none; min-width: 0; }
+  .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .strip-stat { min-width: 0; padding: 8px 10px; }
+  .strip-stat b { font-size: 14.5px; }
+  .list th { padding: 8px 6px; font-size: 10.5px; letter-spacing: 0.05em; }
+  .list td { padding: 11px 6px; font-size: 14px; }
+  .months-table td:first-child, .months-table th:first-child { position: sticky; left: 0; background: var(--surface); }
+  .months-table tfoot td:first-child { background: var(--surface-2); }
+  .pill.tiny { display: table; margin: 4px 0 0; }
+  .fee-line { grid-template-columns: 12px minmax(0, 1fr) auto 36px; gap: 8px; }
+  .imp-stats { gap: 8px; }
+  .imp-stat { padding: 10px 11px; }
+  .imp-stat b { font-size: 22px; }
+  .modal.modal-wide { padding: 18px 16px; }
+}
+
+@media (max-width: 820px) {
+  .nav a { padding: 8px 9px; gap: 7px; }
+}
+
+.shop-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* PaperDigitalTrailCo app kit — shared runtime. No dependencies, works from file:// offline.
+   Exposes window.Kit. Apps call Kit.createApp({...}) once. Read KIT_API.md before using. */
+(function () {
+  'use strict';
+
+  /* ---------- DOM ---------- */
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'html') el.innerHTML = v; // only for trusted static SVG from Kit.icon
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, ...kids) {
+    const el = document.createElementNS(svgNS, tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
+    for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+
+  /* ---------- Icons (24px stroke paths) ---------- */
+  const ICONS = {
+    home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+    wallet: 'M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 13h2',
+    calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+    users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5',
+    check: 'M4 12l5 5L20 6',
+    list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+    settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+    chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    box: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+    receipt: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',
+    plus: 'M12 5v14M5 12h14',
+    upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
+    download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+    heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+    edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+    tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01'
+  };
+  function icon(name) {
+    const d = ICONS[name] || ICONS.list;
+    return h('span', { html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>` }).firstChild;
+  }
+
+  /* ---------- Format & dates (local time, never toISOString for dates) ---------- */
+  let CURRENCY = '$';
+  function money(n, opts = {}) {
+    const v = Number(n) || 0;
+    const neg = v < 0;
+    const s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: opts.cents === false ? 0 : 2, maximumFractionDigits: opts.cents === false ? 0 : 2 });
+    return (neg ? '−' : '') + CURRENCY + s;
+  }
+  const pct = (n, d = 0) => (Number.isFinite(n) ? (n * 100).toFixed(d) : '0') + '%';
+  const pad = (n) => String(n).padStart(2, '0');
+  function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function parseISO(iso) { if (!iso) return null; const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); if (!y || !m || !d) return null; return new Date(y, m - 1, d); }
+  function toISO(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
+  function addDays(iso, n) { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
+  function addMonths(iso, n) { const d = parseISO(iso); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return toISO(d); }
+  function daysBetween(fromISO, toISO_) { const a = parseISO(fromISO), b = parseISO(toISO_); if (!a || !b) return null; return Math.round((b - a) / 86400000); }
+  function fmtDate(iso, opts) { const d = parseISO(iso); return d ? d.toLocaleDateString(undefined, opts || { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; }
+  function monthKey(iso) { return String(iso || '').slice(0, 7); }
+  function fmtMonth(key) { const d = parseISO(key + '-01'); return d ? d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : key; }
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const sum = (arr, f = (x) => x) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+  const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+  /* ---------- Store (localStorage, versioned, never throws) ---------- */
+  function createStore({ key, version, defaults, migrate }) {
+    let state;
+    const listeners = new Set();
+    function load() {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          let parsed = JSON.parse(raw);
+          if (parsed && parsed._v !== version && migrate) parsed = migrate(parsed);
+          if (parsed && typeof parsed === 'object') return Object.assign(defaults(), parsed, { _v: version });
+        }
+      } catch (e) { console.warn('[kit] load failed, starting fresh', e); }
+      return Object.assign(defaults(), { _v: version });
+    }
+    state = load();
+    let storageOK = true;
+    function persist() {
+      try { localStorage.setItem(key, JSON.stringify(state)); storageOK = true; }
+      catch (e) { storageOK = false; console.warn('[kit] save failed', e); }
+    }
+    return {
+      get: () => state,
+      storageOK: () => storageOK,
+      update(fn) { const r = fn(state); if (r && typeof r === 'object') state = r; state._savedAt = new Date().toISOString(); persist(); listeners.forEach((l) => l(state)); },
+      replace(next) { state = Object.assign(defaults(), next, { _v: version }); persist(); listeners.forEach((l) => l(state)); },
+      reset() { state = Object.assign(defaults(), { _v: version }); persist(); listeners.forEach((l) => l(state)); },
+      subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+      exportJSON: () => JSON.stringify(state, null, 2),
+      key
+    };
+  }
+
+  /* ---------- Files: download / pick / CSV ---------- */
+  function download(filename, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const a = h('a', { href: URL.createObjectURL(blob), download: filename });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function pickFile(accept) {
+    return new Promise((resolve) => {
+      const inp = h('input', { type: 'file', accept, style: { display: 'none' } });
+      inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return resolve(null); const r = new FileReader(); r.onload = () => resolve({ name: f.name, text: String(r.result) }); r.onerror = () => resolve(null); r.readAsText(f); inp.remove(); });
+      document.body.append(inp); inp.click();
+    });
+  }
+  function parseCSV(text) {
+    const rows = []; let row = [], field = '', q = false;
+    const t = String(text).replace(/^﻿/, '');
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    const clean = rows.filter((r) => r.some((x) => x.trim() !== ''));
+    if (!clean.length) return { headers: [], records: [] };
+    const headers = clean[0].map((x) => x.trim());
+    const records = clean.slice(1).map((r) => Object.fromEntries(headers.map((hd, i) => [hd, (r[i] ?? '').trim()])));
+    return { headers, records };
+  }
+  function toCSV(headers, rows) {
+    const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [headers.map(esc).join(','), ...rows.map((r) => headers.map((hd) => esc(r[hd])).join(','))].join('\r\n');
+  }
+  const num = (v) => { if (v == null) return 0; const s = String(v).replace(/[^0-9.\-]/g, ''); const n = parseFloat(s); return Number.isFinite(n) ? n : 0; };
+
+  /* ---------- Overlays ---------- */
+  function toast(msg) { const t = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(t); setTimeout(() => t.remove(), 2200); }
+  function openModal(title, bodyNodes, actions) {
+    return new Promise((resolve) => {
+      const close = (val) => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(val); };
+      const onKey = (e) => { if (e.key === 'Escape') close(null); };
+      const ov = h('div', { class: 'overlay', onclick: (e) => { if (e.target === ov) close(null); } },
+        h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', null, title), bodyNodes, h('div', { class: 'modal-actions' }, actions(close))));
+      document.addEventListener('keydown', onKey);
+      document.body.append(ov);
+      const first = ov.querySelector('input,select,textarea,button'); if (first) first.focus();
+    });
+  }
+  function confirmDialog(message, okLabel = 'Confirm', danger = false) {
+    return openModal('Are you sure?', h('p', null, message), (close) => [
+      h('button', { class: 'btn', onclick: () => close(false) }, 'Cancel'),
+      h('button', { class: 'btn primary' + (danger ? ' danger' : ''), onclick: () => close(true) }, okLabel)
+    ]).then(Boolean);
+  }
+  /* fields: [{name,label,type:'text'|'number'|'date'|'select'|'textarea'|'checkbox'|'money', options:[{value,label}]|[string], value, required, hint, half:true}] */
+  function formModal({ title, fields, submitLabel = 'Save', onDelete }) {
+    const inputs = {};
+    const build = (f) => {
+      const id = 'f_' + f.name;
+      let input;
+      if (f.type === 'select') {
+        input = h('select', { id, name: f.name }, (f.options || []).map((o) => { const v = typeof o === 'object' ? o.value : o; const l = typeof o === 'object' ? o.label : o; return h('option', { value: v, selected: String(v) === String(f.value ?? '') }, l); }));
+      } else if (f.type === 'textarea') input = h('textarea', { id, name: f.name, rows: 3 }, f.value ?? '');
+      else if (f.type === 'checkbox') input = h('input', { id, name: f.name, type: 'checkbox', checked: !!f.value });
+      else input = h('input', { id, name: f.name, type: f.type === 'money' ? 'number' : (f.type || 'text'), step: f.type === 'money' ? '0.01' : (f.step || null), min: f.min ?? (f.type === 'money' ? 0 : null), max: f.max ?? null, value: f.value ?? '', required: !!f.required, placeholder: f.placeholder || null, inputmode: f.type === 'money' ? 'decimal' : null });
+      inputs[f.name] = { el: input, f };
+      return h('div', { class: 'field' }, h('label', { for: id }, f.label), input, f.hint ? h('span', { class: 'hint' }, f.hint) : null);
+    };
+    const nodes = []; let pair = [];
+    for (const f of fields) { if (f.half) { pair.push(build(f)); if (pair.length === 2) { nodes.push(h('div', { class: 'row2' }, pair)); pair = []; } } else { if (pair.length) { nodes.push(h('div', { class: 'row2' }, pair)); pair = []; } nodes.push(build(f)); } }
+    if (pair.length) nodes.push(h('div', { class: 'row2' }, pair));
+    const form = h('form', { novalidate: true }, nodes);
+    return openModal(title, form, (close) => {
+      const read = () => { const out = {}; for (const [k, { el, f }] of Object.entries(inputs)) out[k] = f.type === 'checkbox' ? el.checked : (f.type === 'number' || f.type === 'money') ? (String(el.value).trim() === '' ? null : Number(el.value)) : el.value.trim(); return out; };
+      const submit = (e) => { if (e) e.preventDefault(); for (const { el, f } of Object.values(inputs)) {
+        if (f.type === 'checkbox') continue;
+        const v = String(el.value).trim();
+        if (f.required && !v) { el.focus(); toast(`${f.label} is required`); return; }
+        if ((f.type === 'number' || f.type === 'money') && v) {
+          const n = Number(v); const min = f.min ?? (f.type === 'money' ? 0 : null);
+          if (!Number.isFinite(n)) { el.focus(); toast(`${f.label} needs a number`); return; }
+          if (min != null && n < min) { el.focus(); toast(`${f.label} can't be below ${min}`); return; }
+          if (f.max != null && n > f.max) { el.focus(); toast(`${f.label} can't be above ${f.max}`); return; }
+        }
+      } close(read()); };
+      form.addEventListener('submit', submit);
+      return [onDelete ? h('button', { type: 'button', class: 'btn danger', style: { marginRight: 'auto' }, onclick: () => close({ __delete: true }) }, 'Delete') : null,
+        h('button', { type: 'button', class: 'btn', onclick: () => close(null) }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn primary', onclick: submit }, submitLabel)];
+    }).then((v) => { if (v && v.__delete && onDelete) { onDelete(); return null; } return v; });
+  }
+
+  /* ---------- Charts (SVG, sized to container, theme via CSS vars) ---------- */
+  const palette = (i) => `var(--c${(i % 8) + 1})`;
+  function barChart({ labels, series, height = 220, format = money, stacked = false }) {
+    // series: [{name, values:[], color?}]
+    const wrap = h('div');
+    const draw = () => {
+      wrap.textContent = '';
+      const W = Math.max(280, wrap.clientWidth || 600), H = height, padL = 52, padB = 26, padT = 10;
+      const totals = labels.map((_, i) => stacked ? sum(series, (sr) => Math.max(0, sr.values[i] || 0)) : Math.max(0, ...series.map((sr) => sr.values[i] || 0)));
+      const raw = Math.max(1, ...totals) / 4; const mag = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((c) => c >= raw); const max = step * 4;
+      const svg = s('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img' });
+      for (let g = 0; g <= 4; g++) { const y = padT + (H - padT - padB) * (g / 4); svg.append(s('line', { x1: padL, x2: W, y1: y, y2: y, stroke: 'var(--line)' })); svg.append(s('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end' }, format(max * (1 - g / 4), { cents: false }))); }
+      const bw = (W - padL) / labels.length; const inner = bw * 0.68; const nS = stacked ? 1 : series.length;
+      labels.forEach((lab, i) => {
+        let yAcc = H - padB;
+        series.forEach((sr, j) => {
+          const v = Math.max(0, sr.values[i] || 0); const hgt = (H - padT - padB) * (v / max);
+          const x = padL + i * bw + (bw - inner) / 2 + (stacked ? 0 : j * (inner / nS));
+          const y = stacked ? yAcc - hgt : H - padB - hgt; if (stacked) yAcc -= hgt;
+          const rect = s('rect', { x, y, width: Math.max(1, inner / nS - (stacked ? 0 : 2)), height: Math.max(0, hgt), rx: 3, fill: sr.color || palette(j) });
+          rect.append(s('title', null, `${lab} · ${sr.name}: ${format(sr.values[i] || 0)}`)); svg.append(rect);
+        });
+        svg.append(s('text', { x: padL + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle' }, lab));
+      });
+      wrap.append(svg);
+      if (series.length > 1) wrap.append(h('div', { class: 'legend' }, series.map((sr, j) => h('span', null, h('i', { style: { background: sr.color || palette(j) } }), sr.name))));
+    };
+    const ro = new ResizeObserver(() => draw()); ro.observe(wrap); requestAnimationFrame(draw);
+    return wrap;
+  }
+  function donutChart({ slices, size = 180, center, sub }) {
+    // slices: [{label, value, color?}]
+    const total = sum(slices, (x) => x.value);
+    const r = size / 2, sw = size * 0.16, rr = r - sw / 2, C = 2 * Math.PI * rr;
+    const svg = s('svg', { class: 'chart', viewBox: `0 0 ${size} ${size}`, width: size, height: size, role: 'img', style: 'max-width:100%' });
+    svg.append(s('circle', { cx: r, cy: r, r: rr, fill: 'none', stroke: 'var(--surface-2)', 'stroke-width': sw }));
+    let off = 0;
+    slices.forEach((sl, i) => { if (!total || sl.value <= 0) return; const len = C * (sl.value / total); const c = s('circle', { cx: r, cy: r, r: rr, fill: 'none', stroke: sl.color || palette(i), 'stroke-width': sw, 'stroke-dasharray': `${len} ${C - len}`, 'stroke-dashoffset': -off, transform: `rotate(-90 ${r} ${r})` }); c.append(s('title', null, `${sl.label}: ${money(sl.value)}`)); svg.append(c); off += len; });
+    if (center) { svg.append(s('text', { x: r, y: r + (sub ? -2 : 5), 'text-anchor': 'middle', style: `font-size:${size * 0.12}px;fill:var(--ink);font-weight:650;font-family:var(--font-display)` }, center)); }
+    if (sub) svg.append(s('text', { x: r, y: r + size * 0.1, 'text-anchor': 'middle', style: `font-size:${size * 0.065}px` }, sub));
+    const legend = h('div', { class: 'legend' }, slices.filter((x) => x.value > 0).map((sl, i) => h('span', null, h('i', { style: { background: sl.color || palette(slices.indexOf(sl)) } }), `${sl.label} ${total ? Math.round(sl.value / total * 100) : 0}%`)));
+    return h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center' } }, svg, legend);
+  }
+  function progress(value, max, over) { const p = max > 0 ? Math.min(100, (value / max) * 100) : 0; return h('div', { class: 'progress' + (over || value > max && max > 0 ? ' over' : ''), role: 'progressbar', 'aria-valuenow': Math.round(p), 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span', { style: { width: p + '%' } })); }
+
+  /* ---------- App shell + hash router ---------- */
+  function createApp({ name, tagline, mark, screens, store, colorways, getSettings, onBoot }) {
+    const root = document.getElementById('app');
+    const navLinks = {};
+    const nav = h('nav', { class: 'nav', 'aria-label': 'Sections' }, screens.map((sc) => (navLinks[sc.id] = h('a', { href: '#' + sc.id }, icon(sc.icon), h('span', null, sc.label)))));
+    const main = h('main', { class: 'main', id: 'main' });
+    const side = h('aside', { class: 'side' },
+      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, mark || name[0]), h('div', null, h('b', null, name), h('span', null, tagline || ''))),
+      nav, h('div', { class: 'side-foot' }, 'Saved on this device only. Nothing here connects to a bank or shop.'));
+    root.append(h('div', { class: 'app' }, side, main));
+    function applyTheme() {
+      const st = getSettings(store.get());
+      document.documentElement.dataset.colorway = st.colorway || (colorways[0] && colorways[0].id) || '';
+      document.documentElement.dataset.night = st.night ? '1' : '0';
+      CURRENCY = st.currency || '$';
+    }
+    function current() { const id = (location.hash || '').replace(/^#\/?/, ''); return screens.find((x) => x.id === id) || screens[0]; }
+    function render() {
+      applyTheme();
+      const sc = current();
+      for (const [id, a] of Object.entries(navLinks)) { if (id === sc.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+      const y = window.scrollY;
+      main.textContent = '';
+      try { main.append(sc.render({ state: store.get(), store, app })); }
+      catch (e) { console.error(e); main.append(h('div', { class: 'card' }, h('h2', null, 'Something went wrong on this screen'), h('p', { class: 'muted' }, String(e && e.message || e)))); }
+      if (render._same) window.scrollTo(0, y);
+      document.title = `${sc.label} · ${name}`;
+    }
+    const app = { render, go: (id) => { location.hash = id; }, applyTheme };
+    window.addEventListener('hashchange', () => { render._same = false; render(); window.scrollTo(0, 0); });
+    store.subscribe(() => { render._same = true; render(); });
+    if (onBoot) onBoot(app);
+    render();
+    return app;
+  }
+
+  /* ---------- Settings helpers shared by apps ---------- */
+  function themeCard(store, colorways, getSettings, setSettings) {
+    const st = getSettings(store.get());
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Look & feel')),
+      h('div', { class: 'swatches', role: 'group', 'aria-label': 'Colorway' }, colorways.map((c) => h('button', { class: 'swatch', 'aria-pressed': String(st.colorway === c.id), onclick: () => store.update((s0) => setSettings(s0, { colorway: c.id })) }, h('i', { style: { background: c.preview } }), c.label))),
+      h('label', { class: 'item', style: { borderBottom: '0', marginTop: '8px' } }, h('input', { type: 'checkbox', checked: !!st.night, onchange: (e) => store.update((s0) => setSettings(s0, { night: e.target.checked })) }), h('span', { class: 'grow' }, h('b', null, 'Night mode'), h('span', { class: 'muted small', style: { display: 'block' } }, 'Easier on the eyes after dark.'))));
+  }
+  function backupCard(store, { filePrefix, sample, onLoadSample }) {
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Your data')),
+      h('p', { class: 'muted small', style: { marginTop: 0 } }, 'Everything is saved in this browser on this device. Download a backup now and then. Clearing your browser history or site data erases it.'),
+      h('div', { class: 'toolbar' },
+        h('button', { class: 'btn', onclick: () => { download(`${filePrefix}-backup-${todayISO()}.json`, store.exportJSON(), 'application/json'); store.update((s0) => { s0._lastBackup = todayISO(); }); toast('Backup downloaded'); } }, icon('download'), 'Download a backup'),
+        h('button', { class: 'btn', onclick: async () => { const f = await pickFile('.json,application/json'); if (!f) return; try { const data = JSON.parse(f.text); if (!data || typeof data !== 'object') throw new Error('Not a backup file'); if (await confirmDialog('Replace everything in the app with this backup?', 'Restore')) { store.replace(data); toast('Backup restored'); } } catch (e) { toast('That file is not a valid backup'); } } }, icon('upload'), 'Restore a backup'),
+        sample ? h('button', { class: 'btn', onclick: async () => { if (await confirmDialog('Load the sample data? This replaces what is in the app now.', 'Load sample')) { onLoadSample(); toast('Sample data loaded'); } } }, 'Load sample data') : null,
+        h('button', { class: 'btn danger', onclick: async () => { if (await confirmDialog('Erase everything and start over? This cannot be undone unless you have a backup.', 'Erase everything', true)) { store.reset(); toast('Everything erased'); } } }, icon('trash'), 'Erase everything')));
+  }
+  function backupReminder(store, days = 30) {
+    const st = store.get(); const last = st._lastBackup;
+    const hasData = st._savedAt;
+    if (!hasData) return null;
+    const age = last ? daysBetween(last, todayISO()) : Infinity;
+    if (age < days) return null;
+    return h('div', { class: 'banner' }, h('span', null, last ? `Last backup ${age} days ago.` : 'You have not downloaded a backup yet.'), h('a', { href: '#settings', class: 'btn sm' }, 'Back up now'));
+  }
+
+  window.Kit = { h, s, icon, money, pct, todayISO, parseISO, toISO, addDays, addMonths, daysBetween, fmtDate, monthKey, fmtMonth, uid, sum, round2, num,
+    createStore, download, pickFile, parseCSV, toCSV, toast, openModal, confirmDialog, formModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder,
+    setCurrency: (c) => { CURRENCY = c || '$'; } };
+})();
+
+</script>
+<script>
+/* Shop Profit Desk — pure logic, no DOM. Runs in the browser (window.ProfitLogic) and in Node (tests). */
+(function () {
+  'use strict';
+
+  const FEE_DEFAULTS = {
+    listing: 0.20,
+    transactionPct: 6.5,
+    processingPct: 3.0,
+    processingFixed: 0.25,
+    regulatoryPct: 0,
+    offsitePct: 15,
+    offsiteCap: 100
+  };
+
+  const EXPENSE_CATEGORIES = [
+    'Supplies',
+    'Packaging',
+    'Postage & labels',
+    'Etsy Ads',
+    'Subscriptions',
+    'Equipment',
+    'Other'
+  ];
+
+  const COLORWAY_IDS = ['spruce', 'clay', 'ink', 'plum', 'graphite'];
+
+  /* ---------- small helpers ---------- */
+  function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+  function pct(n) { return Number(n) / 100; }
+  function safeNum(n) { const v = Number(n); return Number.isFinite(v) ? v : 0; }
+  function monthKey(iso) { return String(iso || '').slice(0, 7); }
+  function isMonthKey(k) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(k || '')); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  // Local-time month helpers. new Date('2026-12-01') is UTC midnight and shows the previous month in the
+  // Americas, so we always build dates from numbers.
+  function monthDate(key) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(key || ''));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, 1) : null;
+  }
+  function fmtMonth(key, opts) {
+    const d = monthDate(key);
+    return d ? d.toLocaleDateString(undefined, opts || { month: 'short', year: 'numeric' }) : String(key || '');
+  }
+  function fmtMonthLong(key) { return fmtMonth(key, { month: 'long', year: 'numeric' }); }
+  function addMonthKey(key, n) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return key;
+    const total = Number(m[1]) * 12 + (Number(m[2]) - 1) + n;
+    return `${Math.floor(total / 12)}-${pad2((total % 12) + 1)}`;
+  }
+  // The `count` month keys ending at endKey, oldest first.
+  function monthRange(endKey, count) {
+    const out = [];
+    for (let i = count - 1; i >= 0; i--) out.push(addMonthKey(endKey, -i));
+    return out;
+  }
+  function isValidISODate(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return false;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    const dt = new Date(y, mo - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+  }
+
+  /* ---------- money / date parsing for imports ---------- */
+  // Accepts "$1,234.50", "1.234,50", "12,50", "(5.00)", "-3". Anything unreadable is 0.
+  function parseMoney(v) {
+    if (v == null) return 0;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+    let s = String(v).trim();
+    if (!s) return 0;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (/^[^0-9]*-/.test(s)) neg = true;
+    s = s.replace(/[^0-9.,]/g, '');
+    if (!s) return 0;
+    const lastDot = s.lastIndexOf('.'), lastComma = s.lastIndexOf(',');
+    if (lastDot >= 0 && lastComma >= 0) {
+      s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    } else if (lastComma >= 0) {
+      s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : (s.match(/,/g).length === 1 ? s.replace(',', '.') : s.replace(/,/g, ''));
+    } else if (lastDot >= 0 && s.match(/\./g).length > 1) {
+      s = s.replace(/\./g, '');
+    }
+    const n = parseFloat(s);
+    if (!Number.isFinite(n)) return 0;
+    return neg ? -n : n;
+  }
+
+  // MM/DD/YY, MM/DD/YYYY, YYYY-MM-DD (optionally followed by a time). Returns YYYY-MM-DD or null.
+  // A first number above 12 is read as day-first (DD/MM/YYYY), because US exports never have one.
+  function parseDateFlexible(s) {
+    if (s == null) return null;
+    const t = String(s).trim();
+    if (!t) return null;
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/.exec(t);
+    if (m) {
+      const iso = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+      return isValidISODate(iso) ? iso : null;
+    }
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?:[T\s].*)?$/.exec(t);
+    if (m) {
+      let a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+      if (m[3].length === 2) y += 2000;
+      let mo = a, d = b;
+      if (a > 12 && b <= 12) { mo = b; d = a; }
+      const iso = `${y}-${pad2(mo)}-${pad2(d)}`;
+      return isValidISODate(iso) ? iso : null;
+    }
+    return null;
+  }
+
+  /* ---------- CSV ---------- */
+  function detectDelimiter(text) {
+    // Look at the first non-empty line, ignoring quoted text.
+    let q = false; const counts = { ',': 0, ';': 0, '\t': 0 };
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') { q = !q; continue; }
+      if (!q && (c === '\n' || c === '\r')) { if (counts[','] + counts[';'] + counts['\t'] > 0) break; else continue; }
+      if (!q && c in counts) counts[c]++;
+    }
+    let best = ',';
+    for (const d of [';', '\t']) if (counts[d] > counts[best]) best = d;
+    return best;
+  }
+
+  function parseCSV(text) {
+    let t = String(text == null ? '' : text).replace(/^﻿/, '');
+    let delim = null;
+    const sep = /^sep=(.)\s*(\r\n|\n|\r)/i.exec(t); // Excel's "sep=;" first line
+    if (sep) { delim = sep[1]; t = t.slice(sep[0].length); }
+    if (!delim) delim = detectDelimiter(t);
+    const rows = []; let row = [], field = '', q = false, fieldStart = true;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) {
+        if (c === '"') { if (t[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += c;
+      } else if (c === '"' && fieldStart) { q = true; fieldStart = false; }
+      else if (c === delim) { row.push(field); field = ''; fieldStart = true; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; fieldStart = true; }
+      else { field += c; fieldStart = false; }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    const clean = rows.filter((r) => r.some((x) => x.trim() !== ''));
+    if (!clean.length) return { headers: [], records: [], delimiter: delim };
+    const headers = clean[0].map((x) => x.trim());
+    const records = clean.slice(1).map((r) => Object.fromEntries(headers.map((hd, i) => [hd, (r[i] ?? '').trim()])));
+    return { headers, records, delimiter: delim };
+  }
+
+  function toCSV(headers, rows) {
+    const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [headers.map(esc).join(','), ...rows.map((r) => headers.map((hd) => esc(r[hd])).join(','))].join('\r\n');
+  }
+
+  /* ---------- fees ---------- */
+  // Missing, blank, negative or non-numeric rates fall back to the US defaults so a half-cleared Settings field can never produce NaN.
+  function normFees(fees) {
+    const out = {};
+    for (const k of Object.keys(FEE_DEFAULTS)) {
+      const raw = fees ? fees[k] : undefined;
+      const n = raw === '' || raw == null ? NaN : Number(raw);
+      out[k] = Number.isFinite(n) && n >= 0 ? n : FEE_DEFAULTS[k];
+    }
+    return out;
+  }
+
+  // The per-line pieces that do not depend on the rest of the order.
+  function lineCore(sale, f, isFirst, taxFallback) {
+    const price = safeNum(sale.price);
+    const qty = Math.max(0, Math.floor(safeNum(sale.qty)));
+    const discount = Math.max(0, safeNum(sale.discount));
+    const shipping = Math.max(0, safeNum(sale.shipping));
+    const hasTax = sale.salesTax != null && sale.salesTax !== '';
+    const salesTax = hasTax ? Math.max(0, safeNum(sale.salesTax)) : (isFirst ? Math.max(0, safeNum(taxFallback)) : 0);
+    const itemsTotal = round2(Math.max(0, price * qty - discount));
+    const base = round2(itemsTotal + shipping);
+    return {
+      qty, shipping, discount, salesTax, itemsTotal, base,
+      listingFee: round2(f.listing * qty),
+      transactionFee: round2(base * pct(f.transactionPct)),
+      processingVar: (base + salesTax) * pct(f.processingPct),
+      regulatoryFee: round2(base * pct(f.regulatoryPct))
+    };
+  }
+
+  function finishLine(core, fixed, offsiteFee) {
+    const processingFee = round2(core.processingVar + fixed);
+    const offsiteAdsFee = round2(offsiteFee);
+    const etsyFees = round2(core.listingFee + core.transactionFee + processingFee + core.regulatoryFee + offsiteAdsFee);
+    return {
+      itemsTotal: core.itemsTotal,
+      shipping: core.shipping,
+      discount: core.discount,
+      base: core.base,
+      listingFee: core.listingFee,
+      transactionFee: core.transactionFee,
+      processingFee,
+      regulatoryFee: core.regulatoryFee,
+      offsiteAdsFee,
+      etsyFees,
+      netReceived: round2(core.base - etsyFees),
+      salesTax: core.salesTax
+    };
+  }
+
+  // One line on its own. `isFirstLineOfOrder` (default true) says whether this line carries the once-per-order fixed
+  // processing fee. Sales tax is taken from the line itself; `orderSalesTax` is only a fallback when the line has none.
+  // A line that moved no money at all (free item, qty 0, price 0 and nothing else) pays no fixed fee.
+  function calcLineFees(sale, fees, orderSalesTax, isFirstLineOfOrder) {
+    const f = normFees(fees);
+    const first = isFirstLineOfOrder !== false;
+    const core = lineCore(sale || {}, f, first, orderSalesTax);
+    const fixed = first && core.base + core.salesTax > 0 ? f.processingFixed : 0;
+    const offsite = sale && sale.offsiteAds && core.base > 0 ? Math.min(round2(core.base * pct(f.offsitePct)), f.offsiteCap) : 0;
+    return finishLine(core, fixed, offsite);
+  }
+
+  function calcProductCost(sale, products) {
+    if (!sale || !sale.productId) return 0;
+    const prod = (products || []).find((p) => p && p.id === sale.productId);
+    if (!prod) return 0;
+    return round2(Math.max(0, safeNum(prod.unitCost)) * Math.max(0, Math.floor(safeNum(sale.qty))));
+  }
+
+  function calcSaleProfit(sale, products, fees, orderSalesTax, isFirstLineOfOrder) {
+    const line = calcLineFees(sale, fees, orderSalesTax, isFirstLineOfOrder);
+    const productCost = calcProductCost(sale, products);
+    return { ...line, productCost, profit: round2(line.netReceived - productCost) };
+  }
+
+  /* ---------- order-aware calculation ---------- */
+  function orderKey(sale) { return String((sale && sale.orderId) || '').trim(); }
+
+  // Lines that share an orderId form one order: the fixed processing fee is charged once (on the earliest line) and
+  // the offsite-ads fee is 15% of the whole order, capped once per order, split across its lines by value.
+  // Returns Map(sale object -> full result incl. productCost, profit, isFirstLine). Keyed by object so unsaved/draft sales work.
+  function computeOrderLines(sales, products, fees) {
+    const f = normFees(fees);
+    const prodById = new Map();
+    for (const p of products || []) if (p && !prodById.has(p.id)) prodById.set(p.id, p);
+    const groups = new Map(); const singles = [];
+    (sales || []).forEach((sale, idx) => {
+      if (!sale) return;
+      const key = orderKey(sale);
+      if (!key) { singles.push([{ sale, idx }]); return; }
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ sale, idx });
+    });
+    const out = new Map();
+    for (const g of [...singles, ...groups.values()]) {
+      let firstI = 0;
+      g.forEach((e, i) => {
+        const a = g[firstI];
+        const da = String(a.sale.date || ''), de = String(e.sale.date || '');
+        if (de < da || (de === da && e.idx < a.idx)) firstI = i;
+      });
+      const cores = g.map((e, i) => lineCore(e.sale, f, i === firstI, 0));
+      const moneySum = cores.reduce((a, c) => a + c.base + c.salesTax, 0);
+      const baseSum = cores.reduce((a, c) => a + c.base, 0);
+      const fixed = moneySum > 0 ? f.processingFixed : 0;
+      const anyOffsite = g.some((e) => e.sale.offsiteAds);
+      const offTotal = anyOffsite && baseSum > 0 ? Math.min(round2(baseSum * pct(f.offsitePct)), f.offsiteCap) : 0;
+      const offParts = cores.map((c) => (g.length === 1 ? offTotal : round2(offTotal * (baseSum > 0 ? c.base / baseSum : 0))));
+      if (g.length > 1 && offTotal > 0) {
+        const left = round2(offTotal - offParts.reduce((a, x) => a + x, 0));
+        let target = cores.findIndex((c, i) => i === firstI && c.base > 0);
+        if (target < 0) target = cores.findIndex((c) => c.base > 0);
+        offParts[target] = round2(offParts[target] + left);
+      }
+      g.forEach((e, i) => {
+        const line = finishLine(cores[i], i === firstI ? fixed : 0, offParts[i]);
+        const prod = e.sale.productId ? prodById.get(e.sale.productId) : null;
+        const productCost = prod ? round2(Math.max(0, safeNum(prod.unitCost)) * cores[i].qty) : 0;
+        out.set(e.sale, { ...line, productCost, profit: round2(line.netReceived - productCost), isFirstLine: i === firstI, orderLines: g.length, linked: !!prod });
+      });
+    }
+    return out;
+  }
+
+  function enrichAll(state) {
+    return computeOrderLines(state.sales || [], state.products || [], state.settings && state.settings.fees);
+  }
+
+  function enrichSale(sale, state) {
+    const lines = enrichAll(state);
+    if (lines.has(sale)) return lines.get(sale);
+    const byId = (state.sales || []).find((s) => s && sale && s.id != null && s.id === sale.id);
+    if (byId && lines.has(byId)) return lines.get(byId);
+    return calcSaleProfit(sale, state.products, state.settings && state.settings.fees, 0, true);
+  }
+
+  // The result for a sale that is being typed in the form (not saved yet): replaces the saved copy with the same id.
+  function previewSale(draft, state) {
+    const rest = (state.sales || []).filter((s) => !(draft.id != null && s && s.id === draft.id));
+    const lines = computeOrderLines([...rest, draft], state.products || [], state.settings && state.settings.fees);
+    const res = lines.get(draft);
+    const key = orderKey(draft);
+    const mates = key ? rest.filter((s) => orderKey(s) === key).length : 0;
+    return { ...res, orderMates: mates };
+  }
+
+  // Total sales tax of an order (sum of its lines).
+  function getOrderSalesTax(sales, orderId) {
+    if (!orderId) return 0;
+    return round2((sales || []).filter((s) => s && s.orderId === orderId).reduce((a, s) => a + Math.max(0, safeNum(s.salesTax)), 0));
+  }
+
+  // The earliest line of an order (by date, then position) carries the fixed fee.
+  function isFirstLineOfOrder(sales, sale) {
+    const key = orderKey(sale);
+    if (!key) return true;
+    const group = (sales || []).map((s, idx) => ({ s, idx })).filter((e) => orderKey(e.s) === key);
+    let first = group[0];
+    for (const e of group) {
+      const a = String(first.s.date || ''), b = String(e.s.date || '');
+      if (b < a || (b === a && e.idx < first.idx)) first = e;
+    }
+    return first.s === sale || (first.s.id != null && first.s.id === sale.id);
+  }
+
+  /* ---------- months and summaries ---------- */
+  function getMonthSales(sales, month) { return (sales || []).filter((s) => monthKey(s.date) === month); }
+  function getMonthExpenses(expenses, month) { return (expenses || []).filter((e) => monthKey(e.date) === month); }
+
+  // Totals for a set of months (array of YYYY-MM keys; null = everything).
+  function summarize(sales, expenses, products, fees, months, lines) {
+    const set = months ? new Set(months) : null;
+    const L = lines || computeOrderLines(sales, products, fees);
+    let gross = 0, feesTotal = 0, net = 0, productCosts = 0, units = 0, salesCount = 0;
+    const orders = new Set(); let singles = 0;
+    for (const sale of sales || []) {
+      if (set && !set.has(monthKey(sale.date))) continue;
+      const r = L.get(sale); if (!r) continue;
+      gross = round2(gross + r.base);
+      feesTotal = round2(feesTotal + r.etsyFees);
+      net = round2(net + r.netReceived);
+      productCosts = round2(productCosts + r.productCost);
+      units += Math.max(0, Math.floor(safeNum(sale.qty)));
+      salesCount++;
+      const key = orderKey(sale); if (key) orders.add(key); else singles++;
+    }
+    let expenseTotal = 0;
+    for (const e of expenses || []) {
+      if (set && !set.has(monthKey(e.date))) continue;
+      expenseTotal = round2(expenseTotal + safeNum(e.amount));
+    }
+    const costs = round2(productCosts + expenseTotal);
+    const profit = round2(net - costs);
+    const margin = gross > 0 ? profit / gross : 0;
+    return { gross, fees: feesTotal, net, costs, profit, margin, productCosts, expenseTotal, units, salesCount, orderCount: orders.size + singles };
+  }
+
+  function calcMonthSummary(sales, expenses, products, fees, month) {
+    return summarize(sales, expenses, products, fees, [month]);
+  }
+
+  function getAllMonths(sales, expenses) {
+    const months = new Set();
+    for (const s of sales || []) { const k = monthKey(s.date); if (isMonthKey(k)) months.add(k); }
+    for (const e of expenses || []) { const k = monthKey(e.date); if (isMonthKey(k)) months.add(k); }
+    return Array.from(months).sort().reverse();
+  }
+
+  function getMonthsData(sales, expenses, products, fees) {
+    const lines = computeOrderLines(sales, products, fees);
+    return getAllMonths(sales, expenses).map((m) => ({ month: m, ...summarize(sales, expenses, products, fees, [m], lines) }));
+  }
+
+  function periodMonths(period, todayISO) {
+    const cur = monthKey(todayISO);
+    if (period === 'last') return [addMonthKey(cur, -1)];
+    if (period === 'last12') return monthRange(cur, 12);
+    if (isMonthKey(period)) return [period];
+    return [cur];
+  }
+
+  function calcAllTimeProductStats(product, sales, products, fees, months) {
+    const all = getProductStats(sales, products, fees, months);
+    return all.get(product.id) || { units: 0, gross: 0, fees: 0, profit: 0, margin: 0 };
+  }
+
+  // Map productId -> { units, gross, fees, profit, margin }; optional month filter.
+  function getProductStats(sales, products, fees, months) {
+    const set = months ? new Set(months) : null;
+    const L = computeOrderLines(sales, products, fees);
+    const out = new Map();
+    for (const sale of sales || []) {
+      if (!sale.productId) continue;
+      if (set && !set.has(monthKey(sale.date))) continue;
+      const r = L.get(sale); if (!r) continue;
+      const cur = out.get(sale.productId) || { units: 0, gross: 0, fees: 0, profit: 0, margin: 0 };
+      cur.units += Math.max(0, Math.floor(safeNum(sale.qty)));
+      cur.gross = round2(cur.gross + r.base);
+      cur.fees = round2(cur.fees + r.etsyFees);
+      cur.profit = round2(cur.profit + r.profit);
+      out.set(sale.productId, cur);
+    }
+    for (const v of out.values()) v.margin = v.gross > 0 ? v.profit / v.gross : 0;
+    return out;
+  }
+
+  // Fee slices for the donut. Their sum equals the Etsy fees in the matching summary.
+  function getFeeBreakdown(sales, products, fees, months) {
+    const set = months ? new Set(months) : null;
+    const L = computeOrderLines(sales, products, fees);
+    let listing = 0, transaction = 0, processing = 0, regulatory = 0, offsite = 0;
+    for (const sale of sales || []) {
+      if (set && !set.has(monthKey(sale.date))) continue;
+      const r = L.get(sale); if (!r) continue;
+      listing = round2(listing + r.listingFee);
+      transaction = round2(transaction + r.transactionFee);
+      processing = round2(processing + r.processingFee);
+      regulatory = round2(regulatory + r.regulatoryFee);
+      offsite = round2(offsite + r.offsiteAdsFee);
+    }
+    return [
+      { label: 'Listing fees', value: listing, color: 'var(--c2)' },
+      { label: 'Transaction fees', value: transaction, color: 'var(--c3)' },
+      { label: 'Processing fees', value: processing, color: 'var(--c4)' },
+      { label: 'Regulatory fees', value: regulatory, color: 'var(--c5)' },
+      { label: 'Offsite Ads', value: offsite, color: 'var(--c6)' }
+    ].filter((s) => s.value > 0);
+  }
+
+  // Best products by profit; products with no sales in the period are left out.
+  function getTopProducts(sales, products, fees, limit = 5, months) {
+    const stats = getProductStats(sales, products, fees, months);
+    const rows = [];
+    for (const p of products || []) {
+      const s = stats.get(p.id);
+      if (s && s.units > 0) rows.push({ ...p, ...s });
+    }
+    rows.sort((a, b) => b.profit - a.profit);
+    return rows.slice(0, limit);
+  }
+
+  function getExpenseByCategory(expenses, month) {
+    const set = Array.isArray(month) ? new Set(month) : (month ? new Set([month]) : null);
+    const list = set ? (expenses || []).filter((e) => set.has(monthKey(e.date))) : (expenses || []);
+    const byCat = {};
+    for (const cat of EXPENSE_CATEGORIES) byCat[cat] = 0;
+    for (const e of list) {
+      const cat = EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Other';
+      byCat[cat] = round2(byCat[cat] + safeNum(e.amount));
+    }
+    return Object.entries(byCat)
+      .filter(([, v]) => v > 0)
+      .map(([category, amount]) => ({ category, amount }))
+      .sort((a, b) => b.amount - a.amount);
+  }
+
+  /* ---------- CSV import (Etsy "Order Items") ---------- */
+  const IMPORT_COLUMNS = {
+    date: { label: 'Date', aliases: ['Sale Date', 'Date Paid', 'Order Date'] },
+    itemName: { label: 'Item name', aliases: ['Item Name', 'Title'] },
+    qty: { label: 'Quantity', aliases: ['Quantity'] },
+    price: { label: 'Price', aliases: ['Price', 'Item Price'] },
+    discount: { label: 'Discount', aliases: ['Discount Amount'] },
+    shipping: { label: 'Shipping', aliases: ['Order Shipping', 'Shipping'] },
+    salesTax: { label: 'Sales tax', aliases: ['Order Sales Tax', 'Sales Tax'] },
+    orderId: { label: 'Order ID', aliases: ['Order ID'] },
+    transactionId: { label: 'Transaction ID', aliases: ['Transaction ID'] }
+  };
+  const EXPORT_HINT = 'In Shop Manager go to Settings › Options › Download Data and download the Order Items CSV.';
+  const normName = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+  function importCSV(csvText, state) {
+    const sales = (state && state.sales) || [];
+    const products = (state && state.products) || [];
+    const { headers, records } = parseCSV(csvText);
+
+    const findHeader = (aliases) => {
+      for (const a of aliases) {
+        const hit = headers.find((hd) => hd.trim().toLowerCase() === a.toLowerCase());
+        if (hit) return hit;
+      }
+      return null;
+    };
+    const colMap = {};
+    for (const [key, def] of Object.entries(IMPORT_COLUMNS)) colMap[key] = findHeader(def.aliases);
+
+    const missing = ['date', 'itemName', 'price'].filter((k) => !colMap[k]);
+    if (!headers.length || missing.length) {
+      const names = missing.map((k) => IMPORT_COLUMNS[k].aliases[0]).join(', ');
+      const lead = headers.length ? `This file is missing the ${names} column${missing.length > 1 ? 's' : ''}.` : 'This file looks empty.';
+      return { ok: false, error: `${lead} ${EXPORT_HINT}`, foundHeaders: headers };
+    }
+
+    const existingTxn = new Set(sales.filter((s) => s.transactionId).map((s) => String(s.transactionId).trim()));
+    const compKey = (orderId, name, date) => `${String(orderId || '').trim()}|${normName(name)}|${date}`;
+    const existingComp = new Set(sales.filter((s) => !s.transactionId).map((s) => compKey(s.orderId, s.itemName, s.date)));
+    const seenOrders = new Set(sales.map(orderKey).filter(Boolean)); // order-level money already lives on an existing line
+
+    const productByName = new Map();
+    for (const p of products) if (p && !productByName.has(normName(p.name))) productByName.set(normName(p.name), p);
+    const newProductRecords = new Map();
+
+    let duplicatesSkipped = 0;
+    const skipped = { noDate: 0, noItem: 0, badPrice: 0, badQty: 0 };
+    const dates = [];
+    const newSales = [];
+
+    for (const rec of records) {
+      const date = parseDateFlexible(rec[colMap.date]);
+      if (!date) { skipped.noDate++; continue; }
+      const itemName = String(rec[colMap.itemName] || '').trim();
+      if (!itemName) { skipped.noItem++; continue; }
+      const price = parseMoney(rec[colMap.price]);
+      if (price < 0) { skipped.badPrice++; continue; }
+      let qty = 1;
+      if (colMap.qty && String(rec[colMap.qty]).trim() !== '') {
+        qty = Math.floor(parseMoney(rec[colMap.qty]));
+        if (!(qty >= 1)) { skipped.badQty++; continue; }
+      }
+      const discount = colMap.discount ? Math.abs(parseMoney(rec[colMap.discount])) : 0;
+      const orderId = colMap.orderId ? (String(rec[colMap.orderId] || '').trim() || null) : null;
+      const transactionId = colMap.transactionId ? (String(rec[colMap.transactionId] || '').trim() || null) : null;
+
+      let dup = false;
+      if (transactionId) {
+        if (existingTxn.has(transactionId)) dup = true; else existingTxn.add(transactionId);
+      } else if (existingComp.has(compKey(orderId, itemName, date))) dup = true;
+
+      // Order-level columns repeat on every row of an order; keep them on the first row only. A row with no order id is its own order.
+      const firstOfOrder = !orderId || !seenOrders.has(orderId);
+      if (orderId) seenOrders.add(orderId);
+      if (dup) { duplicatesSkipped++; continue; }
+
+      let product = productByName.get(normName(itemName));
+      if (!product) {
+        product = { id: uid(), name: itemName, unitCost: 0, notes: '' };
+        productByName.set(normName(itemName), product);
+        newProductRecords.set(normName(itemName), product);
+      }
+      dates.push(date);
+      newSales.push({
+        id: uid(),
+        date,
+        orderId,
+        transactionId,
+        productId: product.id,
+        itemName,
+        qty,
+        price,
+        shipping: firstOfOrder && colMap.shipping ? Math.max(0, parseMoney(rec[colMap.shipping])) : 0,
+        discount,
+        salesTax: firstOfOrder && colMap.salesTax ? Math.max(0, parseMoney(rec[colMap.salesTax])) : 0,
+        offsiteAds: false,
+        source: 'csv'
+      });
+    }
+
+    dates.sort();
+    const recognized = Object.entries(colMap).filter(([, v]) => v);
+    return {
+      ok: true,
+      recognizedColumns: recognized.map(([k]) => k),
+      columns: recognized.map(([k, v]) => ({ field: k, label: IMPORT_COLUMNS[k].label, header: v })),
+      rowsToAdd: newSales.length,
+      duplicatesSkipped,
+      skipped,
+      skippedTotal: skipped.noDate + skipped.noItem + skipped.badPrice + skipped.badQty,
+      newProducts: Array.from(newProductRecords.values()).map((p) => p.name),
+      newProductRecords: Array.from(newProductRecords.values()),
+      dateRange: dates.length ? { min: dates[0], max: dates[dates.length - 1] } : null,
+      orderCount: new Set(newSales.map((s) => s.orderId || s.id)).size,
+      newSales
+    };
+  }
+
+  // Returns a new state (arrays are copied, the input is not mutated).
+  function applyImport(state, importResult) {
+    if (!importResult || !importResult.ok) return state;
+    const products = [...(state.products || [])];
+    for (const rec of importResult.newProductRecords || []) {
+      if (!products.some((p) => normName(p.name) === normName(rec.name))) products.push({ ...rec });
+    }
+    return { ...state, products, sales: [...(state.sales || []), ...importResult.newSales] };
+  }
+
+  /* ---------- export ---------- */
+  function exportMonthsCSV(monthsData) {
+    const headers = ['Month', 'Gross sales', 'Etsy fees', 'Net received', 'Product costs', 'Expenses', 'Total costs', 'Profit', 'Margin'];
+    const fmtPct = (r) => (safeNum(r) * 100).toFixed(1) + '%';
+    const rows = monthsData.map((m) => ({
+      Month: m.month,
+      'Gross sales': m.gross,
+      'Etsy fees': m.fees,
+      'Net received': m.net,
+      'Product costs': m.productCosts,
+      Expenses: m.expenseTotal,
+      'Total costs': m.costs,
+      Profit: m.profit,
+      Margin: fmtPct(m.margin)
+    }));
+    const tot = (k) => round2(monthsData.reduce((s, m) => s + safeNum(m[k]), 0));
+    const gross = tot('gross'), profit = tot('profit');
+    rows.push({
+      Month: 'TOTAL',
+      'Gross sales': gross,
+      'Etsy fees': tot('fees'),
+      'Net received': tot('net'),
+      'Product costs': tot('productCosts'),
+      Expenses: tot('expenseTotal'),
+      'Total costs': tot('costs'),
+      Profit: profit,
+      Margin: fmtPct(gross > 0 ? profit / gross : 0)
+    });
+    return toCSV(headers, rows);
+  }
+
+  /* ---------- state ---------- */
+  function defaults() {
+    return {
+      settings: { colorway: 'spruce', night: false, currency: '$', shopName: '', fees: { ...FEE_DEFAULTS } },
+      products: [],
+      sales: [],
+      expenses: []
+    };
+  }
+
+  // Repairs a partial or foreign backup in place (missing arrays, blank rates, legacy `notes`) so no screen can crash.
+  function normalizeState(st) {
+    if (!st || typeof st !== 'object') return st;
+    const d = defaults();
+    const cur = st.settings && typeof st.settings === 'object' ? st.settings : {};
+    st.settings = { ...d.settings, ...cur };
+    if (!COLORWAY_IDS.includes(st.settings.colorway)) st.settings.colorway = 'spruce';
+    st.settings.night = !!st.settings.night;
+    st.settings.currency = String(st.settings.currency || '$');
+    st.settings.shopName = String(st.settings.shopName || '');
+    st.settings.fees = normFees(cur.fees);
+    const objs = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x === 'object') : []);
+    st.products = objs(st.products);
+    st.sales = objs(st.sales);
+    st.expenses = objs(st.expenses);
+    for (const p of st.products) {
+      if (!p.id) p.id = uid();
+      p.name = String(p.name || 'Unnamed product');
+      p.unitCost = Math.max(0, safeNum(p.unitCost));
+      p.notes = String(p.notes || '');
+    }
+    for (const s of st.sales) {
+      if (!s.id) s.id = uid();
+      s.date = String(s.date || '');
+      s.itemName = String(s.itemName || '');
+      s.orderId = s.orderId ? String(s.orderId).trim() || null : null;
+      s.transactionId = s.transactionId ? String(s.transactionId) : null;
+      s.productId = s.productId || null;
+      s.qty = Math.max(0, Math.floor(safeNum(s.qty)));
+      s.price = safeNum(s.price); s.shipping = safeNum(s.shipping); s.discount = safeNum(s.discount); s.salesTax = safeNum(s.salesTax);
+      s.offsiteAds = !!s.offsiteAds;
+      s.source = s.source === 'csv' ? 'csv' : 'manual';
+    }
+    for (const e of st.expenses) {
+      if (!e.id) e.id = uid();
+      e.date = String(e.date || '');
+      e.category = EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Other';
+      e.amount = safeNum(e.amount);
+      if (e.note == null && e.notes != null) e.note = e.notes;
+      delete e.notes;
+      e.note = String(e.note || '');
+    }
+    return st;
+  }
+
+  const ProfitLogic = {
+    FEE_DEFAULTS,
+    EXPENSE_CATEGORIES,
+    COLORWAY_IDS,
+    round2,
+    pct,
+    safeNum,
+    monthKey,
+    isMonthKey,
+    fmtMonth,
+    fmtMonthLong,
+    addMonthKey,
+    monthRange,
+    isValidISODate,
+    parseMoney,
+    parseDateFlexible,
+    parseCSV,
+    toCSV,
+    normFees,
+    calcLineFees,
+    calcProductCost,
+    calcSaleProfit,
+    computeOrderLines,
+    enrichAll,
+    enrichSale,
+    previewSale,
+    getOrderSalesTax,
+    isFirstLineOfOrder,
+    getMonthSales,
+    getMonthExpenses,
+    summarize,
+    calcMonthSummary,
+    calcAllTimeProductStats,
+    getProductStats,
+    getFeeBreakdown,
+    getTopProducts,
+    getAllMonths,
+    getMonthsData,
+    periodMonths,
+    getExpenseByCategory,
+    importCSV,
+    applyImport,
+    exportMonthsCSV,
+    defaults,
+    normalizeState
+  };
+
+  if (typeof module !== 'undefined') module.exports = ProfitLogic;
+  if (typeof window !== 'undefined') window.ProfitLogic = ProfitLogic;
+})();
+
+</script>
+<script>
+/* Shop Profit Desk — believable demo data for "Cedar & Clay Studio" (handmade ceramics).
+   Deterministic (seeded) so every load looks the same. Every date is on or before `today` (local time):
+   14 months of history ending this month, and the current month only runs up to today. */
+(function (root) {
+  'use strict';
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+
+  function build(todayDate) {
+    const rnd = mulberry32(20261216);
+    const ri = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+    const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+
+    const ty = todayDate.getFullYear(), tm = todayDate.getMonth(), td = todayDate.getDate();
+
+    const products = [
+      { id: 'p1', name: 'Speckled Stoneware Mug', unitCost: 7.40, notes: 'Best seller', price: 24, weight: 30, ship: [5.45, 5.95] },
+      { id: 'p2', name: 'Ribbed Bud Vase', unitCost: 5.20, notes: '', price: 18, weight: 16, ship: [4.95, 5.45] },
+      { id: 'p3', name: 'Nesting Bowl Set', unitCost: 12.80, notes: 'Gift set, 3 bowls', price: 42, weight: 14, ship: [7.95, 8.95] },
+      { id: 'p4', name: 'Ring Dish', unitCost: 2.10, notes: 'Add-on item', price: 14, weight: 20, ship: [3.95, 4.45] },
+      { id: 'p5', name: 'Pour-Over Coffee Dripper', unitCost: 9.60, notes: '', price: 36, weight: 12, ship: [6.45, 6.95] },
+      { id: 'p6', name: 'Planter with Saucer', unitCost: 14.50, notes: 'Large, ships heavier', price: 48, weight: 8, ship: [8.95, 9.95] }
+    ];
+    const bag = [];
+    products.forEach((p, i) => { for (let k = 0; k < p.weight; k++) bag.push(i); });
+
+    const sales = [];
+    const expenses = [];
+    let sn = 0;
+    const digits = (n) => { let s = String(ri(1, 9)); while (s.length < n) s += String(ri(0, 9)); return s; };
+
+    for (let offset = -13; offset <= 0; offset++) {
+      const d0 = new Date(ty, tm + offset, 1);
+      const y = d0.getFullYear(), m = d0.getMonth() + 1;
+      const dim = new Date(y, m, 0).getDate();
+      const lastDay = offset === 0 ? Math.min(td, dim) : dim; // never past today
+      const growth = 15 + (45 - 15) * ((offset + 13) / 13);
+      const seasonal = m === 12 ? 1.5 : m === 11 ? 1.12 : m === 1 ? 0.82 : 1;
+      let target = Math.round(growth * seasonal * (lastDay / dim));
+      target = Math.max(offset === 0 ? 2 : 6, target);
+
+      let lines = 0, shipTotal = 0, orders = 0;
+      while (lines < target) {
+        const day = ri(1, lastDay);
+        const date = iso(y, m, day);
+        const nItems = rnd() < 0.15 ? 2 : 1;
+        const orderId = digits(10);
+        const hasShipping = rnd() < 0.6;
+        const shipping = hasShipping ? round2(pick(products[pick(bag)].ship)) : 0;
+        const promo = rnd() < 0.12;
+        const offsite = rnd() < 0.08;
+        orders++;
+        const items = [];
+        for (let j = 0; j < nItems; j++) {
+          const p = products[pick(bag)];
+          const qty = (p.id === 'p1' || p.id === 'p4') && rnd() < 0.14 ? 2 : 1;
+          const discount = promo && j === 0 ? round2(p.price * qty * 0.15) : 0;
+          items.push({ p, qty, discount });
+        }
+        const itemsNet = items.reduce((a, it) => a + it.p.price * it.qty - it.discount, 0);
+        const tax = round2((itemsNet + shipping) * 0.07);
+        items.forEach((it, j) => {
+          sn++;
+          sales.push({
+            id: 's' + String(sn).padStart(4, '0'),
+            date,
+            orderId,
+            transactionId: digits(10),
+            productId: it.p.id,
+            itemName: it.p.name,
+            qty: it.qty,
+            price: it.p.price,
+            shipping: j === 0 ? shipping : 0,
+            discount: it.discount,
+            salesTax: j === 0 ? tax : 0,
+            offsiteAds: offsite && j === 0,
+            source: 'csv'
+          });
+          lines++;
+        });
+        shipTotal += shipping;
+      }
+
+      // Monthly costs that are not tied to one sale. Only dates up to today.
+      const exp = (day, category, amount, note) => {
+        if (offset === 0 && day > lastDay) return;
+        expenses.push({ id: 'e' + String(expenses.length + 1).padStart(3, '0'), date: iso(y, m, Math.min(day, dim)), category, amount: round2(amount), note });
+      };
+      const monthGross = lines * 28 + shipTotal;
+      exp(3, 'Supplies', monthGross * 0.045 + ri(0, 12), pick(['Clay and glaze order', 'Stoneware clay, 100 lb', 'Glazes and underglaze', 'Kiln wash and sponges']));
+      exp(8, 'Packaging', 18 + orders * 0.55, pick(['Boxes and tissue', 'Bubble wrap and tape', 'Mailers and stickers']));
+      exp(12, 'Postage & labels', orders * 0.92 * 4.2, 'Shipping labels');
+      if (m !== 2 && rnd() < 0.75) exp(18, 'Etsy Ads', 14 + (offset + 13) * 1.6, 'Promoted listings');
+      exp(22, 'Subscriptions', 12.99, 'Design software');
+      if (offset === -6) exp(11, 'Equipment', 129, 'Kiln shelf set');
+      if (offset === -3) exp(9, 'Other', 45, 'Craft fair table fee');
+    }
+
+    sales.sort((a, b) => b.date.localeCompare(a.date));
+    expenses.sort((a, b) => b.date.localeCompare(a.date));
+
+    return {
+      settings: {
+        colorway: 'spruce', night: false, currency: '$', shopName: 'Cedar & Clay Studio',
+        fees: { listing: 0.20, transactionPct: 6.5, processingPct: 3.0, processingFixed: 0.25, regulatoryPct: 0, offsitePct: 15, offsiteCap: 100 }
+      },
+      products: products.map(({ id, name, unitCost, notes }) => ({ id, name, unitCost, notes })),
+      sales,
+      expenses
+    };
+  }
+
+  const make = (d) => build(d instanceof Date ? d : new Date());
+  root.SHOP_PROFIT_SAMPLE = make;
+  if (typeof module !== 'undefined') module.exports = make;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const { h, s, icon, money, pct, fmtDate, uid, createStore, formModal, confirmDialog, toast, openModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder, pickFile, download, todayISO } = Kit;
+  const PL = ProfitLogic;
+  const { EXPENSE_CATEGORIES, FEE_DEFAULTS } = PL;
+
+  const COLORWAYS = [
+    { id: 'spruce', label: 'Spruce', preview: '#2f6f62' },
+    { id: 'clay', label: 'Clay', preview: '#b4613f' },
+    { id: 'ink', label: 'Ink', preview: '#3b5b8c' },
+    { id: 'plum', label: 'Plum', preview: '#7a4e7e' },
+    { id: 'graphite', label: 'Graphite', preview: '#4a4f57' }
+  ];
+
+  const store = createStore({ key: 'shop-profit-v1', version: 1, defaults: PL.defaults });
+  const getSettings = (st) => st.settings;
+  const setSettings = (st, patch) => { st.settings = { ...st.settings, ...patch }; };
+
+  // Used by the smoke test and the "Load sample data" button. Keeps the owner's look and fee rates.
+  window.__loadSample = () => {
+    const cur = store.get();
+    const sample = window.SHOP_PROFIT_SAMPLE();
+    store.replace({ ...sample, settings: { ...sample.settings, ...cur.settings, shopName: cur.settings.shopName || sample.settings.shopName }, _lastBackup: cur._lastBackup });
+  };
+
+  /* ---------- UI state that should survive a re-render but not be saved ---------- */
+  const ui = { dashPeriod: null, salesMonth: 'all', salesQ: '', expMonth: 'all' };
+
+  /* ---------- helpers ---------- */
+  const fm = (n) => money(n, { cents: true });
+  const tone = (n) => (n > 0 ? 'good' : n < 0 ? 'bad' : '');
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+  const isNarrow = () => window.innerWidth < 640;
+
+  // Big money with smaller cents: "$1,234" + ".56"
+  function moneyNode(n, cls) {
+    const t = fm(n);
+    const m = /^(.*?)([.,]\d{2})$/.exec(t);
+    return h('span', { class: 'amt' + (cls ? ' ' + cls : '') }, m ? [m[1], h('span', { class: 'cents' }, m[2])] : t);
+  }
+  function shortDate(iso) {
+    const same = String(iso || '').slice(0, 4) === todayISO().slice(0, 4);
+    return fmtDate(iso, same ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function th(label, cls) { return h('th', { class: cls || null }, label); }
+  const FOOTNOTE = 'Estimates based on your fee settings — your Etsy monthly statement is the official record.';
+
+  function monthSelect(months, value, onchange, first) {
+    const sel = h('select', { class: 'inline month-select', 'aria-label': 'Month', onchange: (e) => onchange(e.target.value) },
+      first ? h('option', { value: first.value }, first.label) : null,
+      months.map((m) => h('option', { value: m }, PL.fmtMonthLong(m))));
+    sel.value = value;
+    return sel;
+  }
+
+  function sparkline(values) {
+    const W = 300, H = 56, pad = 3;
+    const mx = Math.max(...values, 1), mn = Math.min(...values, 0), span = mx - mn || 1;
+    const pts = values.map((v, i) => [pad + (i * (W - pad * 2)) / Math.max(1, values.length - 1), H - pad - ((v - mn) / span) * (H - pad * 2)]);
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
+    const last = pts[pts.length - 1];
+    return s('svg', { class: 'spark', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Profit by month, last 12 months' },
+      s('path', { class: 'spark-area', d: area }), s('path', { class: 'spark-line', d: line }), s('circle', { class: 'spark-dot', cx: last[0], cy: last[1], r: 3 }));
+  }
+
+  /* ---------- sale add/edit (with live fee breakdown) ---------- */
+  async function saleModal(st, sale) {
+    const state = st.get();
+    const isEdit = !!sale;
+    const inp = {};
+    const mk = (name, label, el, hint, cls) => { inp[name] = el; return h('div', { class: 'field' + (cls ? ' ' + cls : '') }, h('label', { for: 'sf_' + name }, label), el, hint ? h('span', { class: 'hint' }, hint) : null); };
+    const numIn = (name, v, opts = {}) => h('input', { id: 'sf_' + name, name, type: 'number', min: '0', step: opts.step || '0.01', inputmode: opts.step === '1' ? 'numeric' : 'decimal', placeholder: opts.placeholder || '0.00', value: v === 0 || v ? String(v) : '' });
+    const products = [...state.products].sort((a, b) => a.name.localeCompare(b.name));
+    const productSel = h('select', { id: 'sf_productId', name: 'productId' }, h('option', { value: '' }, 'No product linked'), products.map((p) => h('option', { value: p.id }, p.name)));
+    productSel.value = sale && sale.productId && products.some((p) => p.id === sale.productId) ? sale.productId : '';
+
+    const dateIn = h('input', { id: 'sf_date', name: 'date', type: 'date', value: sale ? sale.date : todayISO() });
+    const nameIn = h('input', { id: 'sf_itemName', name: 'itemName', type: 'text', value: sale ? sale.itemName : '', placeholder: 'What was sold' });
+    const checkIn = h('input', { id: 'sf_offsiteAds', name: 'offsiteAds', type: 'checkbox' });
+    checkIn.checked = !!(sale && sale.offsiteAds);
+    inp.offsiteAds = checkIn;
+    const orderIn = h('input', { id: 'sf_orderId', name: 'orderId', type: 'text', value: sale && sale.orderId ? sale.orderId : '', placeholder: 'Optional' });
+
+    const panel = h('div', { class: 'fee-panel', 'aria-live': 'polite' });
+    let lastAuto = productSel.value ? (products.find((p) => p.id === productSel.value) || {}).name : '';
+
+    const read = () => {
+      const n = (el) => { const v = String(el.value).trim(); return v === '' ? null : Number(v); };
+      return { date: dateIn.value, productId: productSel.value || null, itemName: nameIn.value.trim(), qty: n(inp.qty), price: n(inp.price), shipping: n(inp.shipping), discount: n(inp.discount), salesTax: n(inp.salesTax), offsiteAds: checkIn.checked, orderId: orderIn.value.trim() || null };
+    };
+    const fin = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
+
+    function renderPanel() {
+      const r = read();
+      const draft = { id: sale ? sale.id : '__draft__', date: r.date, orderId: r.orderId, productId: r.productId, itemName: r.itemName, qty: Number.isFinite(r.qty) ? Math.floor(r.qty) : 0, price: fin(r.price), shipping: fin(r.shipping), discount: fin(r.discount), salesTax: fin(r.salesTax), offsiteAds: r.offsiteAds };
+      const res = PL.previewSale(draft, state);
+      const line = (label, val, cls, sub) => h('div', { class: 'fp-row' + (cls ? ' ' + cls : '') }, h('span', null, label, sub ? h('small', null, sub) : null), h('b', { class: 'num' }, val));
+      const notes = [];
+      if (draft.discount > draft.price * draft.qty && draft.discount > 0) notes.push('The discount is larger than the items, so the items count as ' + fm(0) + '.');
+      if (res.salesTax > 0) notes.push(`Sales tax of ${fm(res.salesTax)} is collected for the tax authority. It is never counted as income.`);
+      if (r.productId == null) notes.push('No product linked, so no cost is subtracted. Link one to see true profit.');
+      if (res.orderMates > 0) notes.push(`Shares an order with ${plural(res.orderMates, 'other line')}. The fixed processing fee is charged once for the order and the Offsite Ads cap applies once.`);
+      panel.textContent = '';
+      const parts = [
+        h('h3', null, 'What Etsy takes'),
+        line('Items', fm(res.itemsTotal), '', draft.qty ? `${fm(draft.price)} × ${draft.qty}${draft.discount > 0 ? ' less discount' : ''}` : null),
+        line('Shipping charged', fm(res.shipping)),
+        line('Gross sales', fm(res.base), 'strong'),
+        line('Listing fee', money(-res.listingFee)),
+        line('Transaction fee', money(-res.transactionFee)),
+        line('Processing fee', money(-res.processingFee)),
+        res.regulatoryFee > 0 ? line('Regulatory fee', money(-res.regulatoryFee)) : null,
+        res.offsiteAdsFee > 0 ? line('Offsite Ads fee', money(-res.offsiteAdsFee)) : null,
+        line('Etsy fees', money(-res.etsyFees), 'strong'),
+        line('What you kept', fm(res.netReceived), 'strong'),
+        line('Your cost', money(-res.productCost)),
+        line('Profit', fm(res.profit), 'total ' + tone(res.profit)),
+        notes.length ? h('ul', { class: 'fp-notes' }, notes.map((t) => h('li', null, t))) : null
+      ];
+      for (const p of parts) if (p) panel.append(p); // native append() would write the text "null"
+
+    }
+
+    const form = h('form', { novalidate: true, class: 'sale-layout' },
+      h('div', { class: 'sale-fields' },
+        h('div', { class: 'row2' },
+          mk('date', 'Date', dateIn),
+          mk('productId', 'Product', productSel)),
+        mk('itemName', 'Item name', nameIn),
+        h('div', { class: 'row2' },
+          mk('qty', 'Quantity', numIn('qty', sale ? sale.qty : 1, { step: '1', placeholder: '1' })),
+          mk('price', 'Price each', numIn('price', sale ? sale.price : ''))),
+        h('div', { class: 'row2' },
+          mk('shipping', 'Shipping charged', numIn('shipping', sale ? sale.shipping : '')),
+          mk('discount', 'Discount', numIn('discount', sale ? sale.discount : ''))),
+        h('div', { class: 'row2' },
+          mk('salesTax', 'Sales tax collected', numIn('salesTax', sale ? sale.salesTax : '')),
+          mk('orderId', 'Order ID', orderIn)),
+        h('label', { class: 'check-row', for: 'sf_offsiteAds' }, checkIn, h('span', null, h('b', null, 'Sold through Offsite Ads'), h('small', null, 'Etsy charges the Offsite Ads fee on the whole order.')))),
+      panel);
+    form.addEventListener('input', renderPanel);
+    form.addEventListener('change', renderPanel);
+    productSel.addEventListener('change', () => {
+      const p = products.find((x) => x.id === productSel.value);
+      if (p && (!nameIn.value.trim() || nameIn.value.trim() === lastAuto)) nameIn.value = p.name;
+      lastAuto = p ? p.name : '';
+      renderPanel();
+    });
+    renderPanel();
+
+    const complain = (el, msg) => { el.focus(); toast(msg); return null; };
+    function validate() {
+      const r = read();
+      if (!PL.isValidISODate(r.date)) return complain(dateIn, 'Pick a date');
+      if (!r.itemName && !r.productId) return complain(nameIn, 'Enter an item name or choose a product');
+      if (r.qty == null || !Number.isInteger(r.qty) || r.qty < 0) return complain(inp.qty, 'Quantity must be a whole number, 0 or more');
+      if (r.price == null || !(r.price >= 0)) return complain(inp.price, 'Enter the price (0 or more)');
+      for (const [k, label] of [['shipping', 'Shipping'], ['discount', 'Discount'], ['salesTax', 'Sales tax']]) if (r[k] != null && !(r[k] >= 0)) return complain(inp[k], `${label} can't be negative`);
+      const prod = r.productId ? state.products.find((p) => p.id === r.productId) : null;
+      return {
+        id: sale ? sale.id : uid(), date: r.date, orderId: r.orderId, transactionId: sale ? sale.transactionId || null : null,
+        productId: r.productId, itemName: r.itemName || (prod ? prod.name : ''), qty: r.qty, price: r.price,
+        shipping: r.shipping || 0, discount: r.discount || 0, salesTax: r.salesTax || 0, offsiteAds: r.offsiteAds, source: sale ? sale.source || 'manual' : 'manual'
+      };
+    }
+
+    const result = openModal(isEdit ? 'Edit sale' : 'Add a sale', form, (close) => {
+      const submit = (e) => { if (e) e.preventDefault(); const v = validate(); if (v) close(v); };
+      form.addEventListener('submit', submit);
+      form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') submit(e); });
+      return [
+        isEdit ? h('button', { type: 'button', class: 'btn danger', style: { marginRight: 'auto' }, onclick: async () => { if (await confirmDialog('Delete this sale? This cannot be undone.', 'Delete sale', true)) close({ __delete: true }); } }, 'Delete') : null,
+        h('button', { type: 'button', class: 'btn', onclick: () => close(null) }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn primary', onclick: submit }, isEdit ? 'Save changes' : 'Add sale')
+      ];
+    });
+    const modals = document.querySelectorAll('.modal'); if (modals.length) modals[modals.length - 1].classList.add('modal-wide');
+    const v = await result;
+    if (!v) return;
+    if (v.__delete) { st.update((x) => { x.sales = x.sales.filter((y) => y.id !== sale.id); }); toast('Sale deleted'); return; }
+    st.update((x) => { if (isEdit) x.sales = x.sales.map((y) => (y.id === v.id ? v : y)); else x.sales.unshift(v); });
+    toast(isEdit ? 'Sale updated' : 'Sale added');
+  }
+
+  /* ---------- Etsy CSV import ---------- */
+  async function importFlow(st) {
+    const file = await pickFile('.csv,text/csv');
+    if (!file) return;
+    const result = PL.importCSV(file.text, st.get());
+    if (!result.ok) {
+      const found = (result.foundHeaders || []).slice(0, 8);
+      await openModal('That file is not an Order Items export', h('div', { class: 'imp' },
+        h('p', null, result.error),
+        found.length ? h('p', { class: 'muted small' }, 'Columns in your file: ' + found.join(', ') + ((result.foundHeaders || []).length > 8 ? '…' : '')) : null),
+        (close) => [h('button', { class: 'btn primary', onclick: () => close(true) }, 'OK')]);
+      return;
+    }
+    const stat = (n, label, cls) => h('div', { class: 'imp-stat' }, h('b', { class: 'num ' + (cls || '') }, n), h('span', null, label));
+    const row = (label, val) => h('div', { class: 'imp-row' }, h('span', null, label), h('b', null, val));
+    const sk = result.skipped;
+    const skippedBits = [sk.noDate ? plural(sk.noDate, 'row') + ' without a readable date' : null, sk.noItem ? plural(sk.noItem, 'row') + ' without an item name' : null, sk.badPrice ? plural(sk.badPrice, 'row') + ' with a negative price' : null, sk.badQty ? plural(sk.badQty, 'row') + ' with no quantity' : null].filter(Boolean);
+    const np = result.newProducts;
+    const body = h('div', { class: 'imp' },
+      h('div', { class: 'imp-stats' }, stat(result.rowsToAdd, 'sales to add', result.rowsToAdd ? 'good' : ''), stat(result.duplicatesSkipped, 'already imported'), stat(np.length, np.length === 1 ? 'new product' : 'new products')),
+      result.dateRange ? row('Dates', `${fmtDate(result.dateRange.min)} – ${fmtDate(result.dateRange.max)}`) : null,
+      result.rowsToAdd ? row('Orders', String(result.orderCount)) : null,
+      row('Columns found', result.columns.map((c) => c.header).join(', ')),
+      skippedBits.length ? row('Skipped', skippedBits.join('; ')) : null,
+      np.length ? h('div', { class: 'imp-new' },
+        h('b', null, 'New products'),
+        h('div', { class: 'chips' }, np.slice(0, 12).map((n) => h('span', { class: 'pill' }, n)), np.length > 12 ? h('span', { class: 'pill' }, `+${np.length - 12} more`) : null),
+        h('p', { class: 'muted small' }, `They start with a unit cost of ${fm(0)}. Set their costs in Products so profit is accurate.`)) : null,
+      !result.rowsToAdd ? h('p', { class: 'muted' }, result.duplicatesSkipped ? 'Everything in this file is already in your sales, so there is nothing new to add.' : 'No usable rows were found in this file.') : null);
+    const go = await openModal('Import preview', body, (close) => [
+      h('button', { class: 'btn', onclick: () => close(false) }, result.rowsToAdd ? 'Cancel' : 'Close'),
+      result.rowsToAdd ? h('button', { class: 'btn primary', onclick: () => close(true) }, `Import ${plural(result.rowsToAdd, 'sale')}`) : null]);
+    if (!go || !result.rowsToAdd) return;
+    st.update((x) => PL.applyImport(x, result));
+    toast(np.length ? `Imported ${plural(result.rowsToAdd, 'sale')}. ${plural(np.length, 'new product')} need a cost.` : `Imported ${plural(result.rowsToAdd, 'sale')}`);
+  }
+
+  /* ---------- Dashboard ---------- */
+  function renderDashboard({ state, app }) {
+    const fees = state.settings.fees;
+    const today = todayISO();
+    const cur = PL.monthKey(today);
+    const hasSales = state.sales.length > 0;
+    if (!ui.dashPeriod) ui.dashPeriod = !hasSales || state.sales.some((x) => PL.monthKey(x.date) === cur) ? 'this' : 'last12';
+    const period = ui.dashPeriod;
+    const months = PL.periodMonths(period, today);
+    const lines = PL.enrichAll(state);
+    const sm = PL.summarize(state.sales, state.expenses, state.products, fees, months, lines);
+
+    const periodLabel = period === 'this' ? `${PL.fmtMonthLong(cur)} so far` : period === 'last12' ? `${PL.fmtMonth(months[0])} – ${PL.fmtMonth(months[months.length - 1])}` : PL.fmtMonthLong(months[0]);
+    const setPeriod = (p) => { ui.dashPeriod = p; app.render(); };
+
+    const head = h('div', { class: 'page-head' },
+      h('div', null, h('h1', null, 'Dashboard'), h('p', null, state.settings.shopName ? state.settings.shopName : 'What you really keep after Etsy and your costs')),
+      hasSales ? h('button', { class: 'btn primary', onclick: () => saleModal(store) }, icon('plus'), 'Add a sale') : null);
+
+    if (!hasSales) {
+      return h('div', null, head, backupReminder(store),
+        h('div', { class: 'card welcome' },
+          h('div', { class: 'welcome-mark' }, icon('receipt')),
+          h('h2', null, 'See what you really keep'),
+          h('p', { class: 'muted' }, 'Add a sale or import your Etsy order items, and this page shows your profit after Etsy fees and your own costs.'),
+          h('div', { class: 'empty-actions' },
+            h('button', { class: 'btn primary', onclick: () => saleModal(store) }, icon('plus'), 'Add a sale'),
+            h('button', { class: 'btn', onclick: () => importFlow(store) }, icon('upload'), 'Import Etsy CSV')),
+          h('p', { class: 'muted small' }, 'Works offline. Your numbers stay on this device.')));
+    }
+
+    // 12-month window (ends this month, or at an older month the owner picked)
+    let endKey = cur;
+    if (PL.isMonthKey(period) && period < PL.addMonthKey(cur, -11)) endKey = period;
+    const keys = PL.monthRange(endKey, 12);
+    const per = keys.map((k) => PL.summarize(state.sales, state.expenses, state.products, fees, [k], lines));
+    const narrow = isNarrow();
+    const labels = keys.map((k, i) => {
+      const name = PL.fmtMonth(k, { month: 'short' });
+      if (narrow) return (keys.length - 1 - i) % 2 === 0 ? name : '';
+      return i === 0 || k.slice(5) === '01' ? `${name} ’${k.slice(2, 4)}` : name;
+    });
+    const trend = barChart({
+      labels, height: narrow ? 210 : 300, stacked: true, format: (n, o) => money(n, { cents: false, ...o }),
+      series: [
+        { name: 'Profit', values: per.map((d) => d.profit), color: 'var(--accent)' },
+        { name: 'Your costs', values: per.map((d) => d.costs), color: 'var(--c8)' },
+        { name: 'Etsy fees', values: per.map((d) => d.fees), color: 'var(--c2)' }
+      ]
+    });
+
+    const slices = PL.getFeeBreakdown(state.sales, state.products, fees, months);
+    const feeTotal = sm.fees;
+    const top = PL.getTopProducts(state.sales, state.products, fees, 5, months);
+    const loss = sm.profit < 0;
+
+    const kpi = (label, node, sub, cls) => h('div', { class: 'kpi' + (cls ? ' ' + cls : '') }, h('label', null, label), h('b', null, node), sub ? h('small', null, sub) : null);
+
+    return h('div', null,
+      head,
+      backupReminder(store),
+      h('div', { class: 'dash-controls' },
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'Period' }, [['this', 'This month'], ['last', 'Last month'], ['last12', 'Last 12 months']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(period === id), onclick: () => setPeriod(id) }, label))),
+        monthSelect(PL.getAllMonths(state.sales, state.expenses), PL.isMonthKey(period) ? period : '', (v) => v && setPeriod(v), { value: '', label: 'Pick a month' }),
+        h('span', { class: 'period-cap' }, periodLabel)),
+      h('div', { class: 'kpi-board' },
+        h('div', { class: 'kpi hero' + (loss ? ' loss' : '') },
+          h('label', null, 'Profit'),
+          h('b', null, moneyNode(sm.profit)),
+          h('small', null, 'What you kept, minus your costs'),
+          h('div', { class: 'hero-foot' }, sparkline(per.map((d) => d.profit)), h('span', null, 'Last 12 months'))),
+        kpi('Gross sales', moneyNode(sm.gross), sm.salesCount ? `from ${plural(sm.salesCount, 'sale')}` : 'No sales in this period'),
+        kpi('Etsy took', moneyNode(sm.fees), sm.gross > 0 ? `${pct(sm.fees / sm.gross, 1)} of gross sales` : '—'),
+        kpi('What you kept', moneyNode(sm.net), 'Gross sales minus Etsy fees'),
+        kpi('Your costs', moneyNode(sm.costs), sm.costs > 0 ? `${money(sm.productCosts, { cents: false })} products · ${money(sm.expenseTotal, { cents: false })} expenses` : 'Products and expenses'),
+        kpi('Margin', h('span', { class: 'amt ' + tone(sm.margin) }, pct(sm.margin, 1)), 'Profit as a share of gross sales'),
+        kpi('Orders', h('span', { class: 'amt' }, String(sm.orderCount)), sm.units ? `${plural(sm.units, 'item')} sold` : 'Nothing sold yet')),
+      h('div', { class: 'dash-grid' },
+        h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, h('div', null, h('h2', null, 'Where each month went'), h('p', { class: 'sub' }, `${PL.fmtMonth(keys[0])} – ${PL.fmtMonth(keys[keys.length - 1])}. Profit, your costs and Etsy fees add up to gross sales.`))),
+          h('div', { class: 'chart-wrap' }, trend)),
+        h('div', { class: 'card fee-card' },
+          h('div', { class: 'card-head' }, h('div', null, h('h2', null, 'Fee breakdown'), h('p', { class: 'sub' }, periodLabel))),
+          slices.length ? [
+            h('div', { class: 'donut-wrap' }, donutChart({ slices, size: 190, center: fm(feeTotal), sub: 'Etsy took' })),
+            h('div', { class: 'fee-list' }, slices.map((sl) => h('div', { class: 'fee-line' }, h('i', { style: { background: sl.color } }), h('span', null, sl.label), h('b', { class: 'num' }, fm(sl.value)), h('em', { class: 'num' }, pct(sl.value / feeTotal, 0)))))
+          ] : h('div', { class: 'empty' }, h('b', null, 'No fees yet'), 'No sales in this period.'))),
+      h('div', { class: 'card', style: { marginTop: '16px' } },
+        h('div', { class: 'card-head' }, h('div', null, h('h2', null, 'Top products by profit'), h('p', { class: 'sub' }, periodLabel))),
+        top.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'list' },
+          h('thead', null, h('tr', null, th('Product'), th('Units', 'r'), th('Gross', 'r hide-sm'), th('Etsy fees', 'r hide-sm'), th('Profit', 'r'), th('Margin', 'r'))),
+          h('tbody', null, top.map((p) => h('tr', null,
+            h('td', null, h('b', null, p.name)),
+            h('td', { class: 'r num' }, p.units),
+            h('td', { class: 'r num hide-sm' }, fm(p.gross)),
+            h('td', { class: 'r num hide-sm' }, fm(p.fees)),
+            h('td', { class: 'r num' }, h('b', { class: tone(p.profit) }, fm(p.profit))),
+            h('td', { class: 'r num' }, pct(p.margin, 1))))))) : h('div', { class: 'empty' }, h('b', null, 'No product sales in this period'), 'Link sales to products to rank them here.')),
+      h('p', { class: 'footnote' }, FOOTNOTE));
+  }
+
+  /* ---------- Sales ---------- */
+  function renderSales({ state }) {
+    const lines = PL.enrichAll(state);
+    const months = PL.getAllMonths(state.sales, []);
+    if (ui.salesMonth !== 'all' && !months.includes(ui.salesMonth)) ui.salesMonth = 'all';
+    const sorted = [...state.sales].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const host = h('div');
+
+    function paint() {
+      const q = ui.salesQ.trim().toLowerCase();
+      const list = sorted.filter((x) => (ui.salesMonth === 'all' || PL.monthKey(x.date) === ui.salesMonth) && (!q || [x.itemName, x.orderId, x.transactionId].some((t) => String(t || '').toLowerCase().includes(q))));
+      host.textContent = '';
+      if (!state.sales.length) {
+        host.append(h('div', { class: 'empty' }, h('b', null, 'No sales yet'), 'Add a sale by hand or import your Etsy Order Items CSV.',
+          h('div', { class: 'empty-actions' }, h('button', { class: 'btn primary', onclick: () => saleModal(store) }, icon('plus'), 'Add a sale'), h('button', { class: 'btn', onclick: () => importFlow(store) }, icon('upload'), 'Import Etsy CSV'))));
+        return;
+      }
+      let gross = 0, fees = 0, kept = 0, profit = 0;
+      for (const x of list) { const r = lines.get(x); if (r) { gross += r.base; fees += r.etsyFees; kept += r.netReceived; profit += r.profit; } }
+      const stat = (label, node, cls) => h('div', { class: 'strip-stat ' + (cls || '') }, h('span', null, label), h('b', { class: 'num' }, node));
+      host.append(h('div', { class: 'strip' }, stat('Sales', String(list.length)), stat('Gross', fm(gross)), stat('Etsy fees', fm(fees), 'hide-sm'), stat('Kept', fm(kept), 'hide-sm'), stat('Profit', fm(profit), tone(profit))));
+      if (!list.length) { host.append(h('div', { class: 'empty' }, h('b', null, 'No sales match'), 'Try a different month or search.')); return; }
+      host.append(h('div', { class: 'table-wrap' }, h('table', { class: 'list sales-table' },
+        h('thead', null, h('tr', null, th('Date', 'hide-sm'), th('Item'), th('Qty', 'r hide-sm'), th('Gross', 'r'), th('Etsy fees', 'r hide-sm'), th('Kept', 'r hide-sm'), th('Profit', 'r'))),
+        h('tbody', null, list.map((x) => {
+          const r = lines.get(x);
+          const open = () => saleModal(store, x);
+          return h('tr', { class: 'row-click', tabindex: '0', onclick: open, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } } },
+            h('td', { class: 'nowrap hide-sm' }, shortDate(x.date)),
+            h('td', null, h('b', null, x.itemName || 'Item'), x.qty !== 1 ? h('span', { class: 'qty-inline show-sm' }, ` ×${x.qty}`) : null,
+              r && !r.linked ? h('span', { class: 'pill warn tiny', title: 'Link a product so its cost is counted in profit' }, 'Not linked') : null,
+              h('span', { class: 'sub show-sm' }, shortDate(x.date))),
+            h('td', { class: 'r num hide-sm' }, x.qty),
+            h('td', { class: 'r num' }, fm(r.base)),
+            h('td', { class: 'r num hide-sm' }, fm(r.etsyFees)),
+            h('td', { class: 'r num hide-sm' }, fm(r.netReceived)),
+            h('td', { class: 'r num' }, h('b', { class: tone(r.profit) }, fm(r.profit))));
+        })))));
+    }
+
+    const search = h('input', { type: 'search', class: 'inline search', placeholder: 'Search sales', 'aria-label': 'Search sales', value: ui.salesQ, oninput: (e) => { ui.salesQ = e.target.value; paint(); } });
+    const card = h('div', { class: 'card' },
+      state.sales.length ? h('div', { class: 'filters' },
+        monthSelect(months, ui.salesMonth, (v) => { ui.salesMonth = v; paint(); }, { value: 'all', label: 'All time' }), search) : null,
+      host);
+    paint();
+    return h('div', null,
+      h('div', { class: 'page-head' },
+        h('div', null, h('h1', null, 'Sales'), h('p', null, 'Every sale line, newest first')),
+        h('div', { class: 'toolbar' },
+          h('button', { class: 'btn', onclick: () => importFlow(store) }, icon('upload'), 'Import Etsy CSV'),
+          h('button', { class: 'btn primary', onclick: () => saleModal(store) }, icon('plus'), 'Add a sale'))),
+      card,
+      state.sales.length ? h('p', { class: 'footnote' }, FOOTNOTE) : null);
+  }
+
+  /* ---------- Products ---------- */
+  async function productModal(st, product, draft) {
+    const v = await formModal({
+      title: product ? 'Edit product' : 'Add a product',
+      fields: [
+        { name: 'name', label: 'Name', type: 'text', value: draft ? draft.name : product ? product.name : '', required: true, hint: 'Imported Etsy sales link to products by this exact name.' },
+        { name: 'unitCost', label: 'Unit cost (materials + packaging)', type: 'money', value: draft ? draft.unitCost : product ? product.unitCost : '', placeholder: '0.00', half: true },
+        { name: 'notes', label: 'Notes', type: 'text', value: draft ? draft.notes : product ? product.notes : '', half: true }
+      ],
+      submitLabel: 'Save',
+      onDelete: product ? async () => {
+        const n = st.get().sales.filter((x) => x.productId === product.id).length;
+        const msg = n ? `Delete "${product.name}"? Its ${plural(n, 'sale')} stay in your records but are unlinked, so their cost counts as ${fm(0)}.` : `Delete "${product.name}"?`;
+        if (await confirmDialog(msg, 'Delete product', true)) {
+          st.update((x) => { x.products = x.products.filter((p) => p.id !== product.id); x.sales.forEach((y) => { if (y.productId === product.id) y.productId = null; }); });
+          toast('Product deleted');
+        }
+      } : null
+    });
+    if (!v) return;
+    const name = v.name.trim();
+    const clash = st.get().products.some((p) => (!product || p.id !== product.id) && p.name.trim().toLowerCase() === name.toLowerCase());
+    if (clash) { toast('You already have a product with that name'); return productModal(st, product, { name, unitCost: v.unitCost == null ? '' : v.unitCost, notes: v.notes }); }
+    st.update((x) => {
+      if (product) x.products = x.products.map((p) => (p.id === product.id ? { ...p, name, unitCost: v.unitCost || 0, notes: v.notes } : p));
+      else x.products.unshift({ id: uid(), name, unitCost: v.unitCost || 0, notes: v.notes });
+    });
+    toast(product ? 'Product updated' : 'Product added');
+  }
+
+  function renderProducts({ state }) {
+    const stats = PL.getProductStats(state.sales, state.products, state.settings.fees);
+    const rows = state.products.map((p) => ({ p, st: stats.get(p.id) || { units: 0, gross: 0, fees: 0, profit: 0, margin: 0 } }));
+    rows.sort((a, b) => b.st.profit - a.st.profit || a.p.name.localeCompare(b.p.name));
+    const missing = rows.filter((r) => r.p.unitCost === 0 && r.st.units > 0).length;
+    return h('div', null,
+      h('div', { class: 'page-head' },
+        h('div', null, h('h1', null, 'Products'), h('p', null, 'Unit costs and what each product earns')),
+        h('button', { class: 'btn primary', onclick: () => productModal(store) }, icon('plus'), 'Add a product')),
+      missing ? h('div', { class: 'banner' }, h('span', null, `${plural(missing, 'product')} with sales ${missing === 1 ? 'has' : 'have'} no unit cost yet, so profit looks higher than it is.`)) : null,
+      h('div', { class: 'card' }, rows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'list products-table' },
+        h('thead', null, h('tr', null, th('Product'), th('Unit cost', 'r'), th('Units sold', 'r hide-sm'), th('Gross', 'r hide-sm'), th('Etsy fees', 'r hide-sm'), th('Profit', 'r'), th('Margin', 'r hide-sm'))),
+        h('tbody', null, rows.map(({ p, st }) => {
+          const open = () => productModal(store, p);
+          return h('tr', { class: 'row-click', tabindex: '0', onclick: open, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } } },
+            h('td', null, h('b', null, p.name), p.unitCost === 0 && st.units > 0 ? h('span', { class: 'pill warn tiny', title: 'Set a unit cost so profit is accurate' }, 'Missing cost') : null, p.notes ? h('span', { class: 'sub' }, p.notes) : null),
+            h('td', { class: 'r num' }, fm(p.unitCost)),
+            h('td', { class: 'r num hide-sm' }, st.units),
+            h('td', { class: 'r num hide-sm' }, fm(st.gross)),
+            h('td', { class: 'r num hide-sm' }, fm(st.fees)),
+            h('td', { class: 'r num' }, h('b', { class: tone(st.profit) }, st.units ? fm(st.profit) : '—')),
+            h('td', { class: 'r num hide-sm' }, st.units ? pct(st.margin, 1) : '—'));
+        })))) :
+        h('div', { class: 'empty' }, h('b', null, 'No products yet'), 'Add what you sell and what each one costs to make. Importing your Etsy CSV adds them for you.',
+          h('div', { class: 'empty-actions' }, h('button', { class: 'btn primary', onclick: () => productModal(store) }, icon('plus'), 'Add a product')))));
+  }
+
+  /* ---------- Expenses ---------- */
+  async function expenseModal(st, expense) {
+    const v = await formModal({
+      title: expense ? 'Edit expense' : 'Add an expense',
+      fields: [
+        { name: 'date', label: 'Date', type: 'date', value: expense ? expense.date : todayISO(), required: true, half: true },
+        { name: 'category', label: 'Category', type: 'select', options: EXPENSE_CATEGORIES, value: expense ? expense.category : EXPENSE_CATEGORIES[0], half: true },
+        { name: 'amount', label: 'Amount', type: 'money', min: 0.01, value: expense ? expense.amount : '', required: true, placeholder: '0.00', half: true },
+        { name: 'note', label: 'Note', type: 'text', value: expense ? expense.note || '' : '', placeholder: 'Optional', half: true }
+      ],
+      submitLabel: 'Save',
+      onDelete: expense ? () => deleteExpense(st, expense) : null
+    });
+    if (!v) return;
+    if (!PL.isValidISODate(v.date)) { toast('Pick a valid date'); return; }
+    const next = { id: expense ? expense.id : uid(), date: v.date, category: v.category, amount: v.amount, note: v.note };
+    st.update((x) => { if (expense) x.expenses = x.expenses.map((e) => (e.id === expense.id ? next : e)); else x.expenses.unshift(next); });
+    toast(expense ? 'Expense updated' : 'Expense added');
+  }
+  async function deleteExpense(st, expense) {
+    if (await confirmDialog(`Delete this ${fm(expense.amount)} ${expense.category.toLowerCase()} expense?`, 'Delete expense', true)) {
+      st.update((x) => { x.expenses = x.expenses.filter((e) => e.id !== expense.id); });
+      toast('Expense deleted');
+    }
+  }
+
+  function renderExpenses({ state }) {
+    const months = PL.getAllMonths([], state.expenses);
+    if (ui.expMonth !== 'all' && !months.includes(ui.expMonth)) ui.expMonth = 'all';
+    const list = state.expenses.filter((e) => ui.expMonth === 'all' || PL.monthKey(e.date) === ui.expMonth).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const byCat = PL.getExpenseByCategory(state.expenses, ui.expMonth === 'all' ? null : ui.expMonth);
+    const total = byCat.reduce((a, c) => a + c.amount, 0);
+    const maxCat = Math.max(1, ...byCat.map((c) => c.amount));
+    const scope = ui.expMonth === 'all' ? 'All time' : PL.fmtMonthLong(ui.expMonth);
+
+    const listCard = h('div', { class: 'card' },
+      state.expenses.length ? h('div', { class: 'filters' }, monthSelect(months, ui.expMonth, (v) => { ui.expMonth = v; app().render(); }, { value: 'all', label: 'All time' }), h('span', { class: 'period-cap' }, `${plural(list.length, 'expense')} · ${fm(total)}`)) : null,
+      list.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'list expenses-table' },
+        h('thead', null, h('tr', null, th('Date', 'hide-sm'), th('Category'), th('Note', 'hide-sm'), th('Amount', 'r'), th('', 'actions-col'))),
+        h('tbody', null, list.map((e) => h('tr', { class: 'row-click', tabindex: '0', onclick: () => expenseModal(store, e), onkeydown: (ev) => { if (ev.key === 'Enter' && ev.target === ev.currentTarget) { ev.preventDefault(); expenseModal(store, e); } } },
+          h('td', { class: 'nowrap hide-sm' }, shortDate(e.date)),
+          h('td', null, h('b', null, e.category), h('span', { class: 'sub show-sm' }, shortDate(e.date) + (e.note ? ' · ' + e.note : ''))),
+          h('td', { class: 'hide-sm muted' }, e.note || '—'),
+          h('td', { class: 'r num' }, h('b', null, fm(e.amount))),
+          h('td', { class: 'r actions-col' }, h('button', { class: 'btn ghost sm icon-only', 'aria-label': 'Delete expense', title: 'Delete', onclick: (ev) => { ev.stopPropagation(); deleteExpense(store, e); } }, icon('trash'))))))))
+        : h('div', { class: 'empty' }, h('b', null, state.expenses.length ? 'No expenses in this month' : 'No expenses yet'), 'Supplies, postage labels, ads and other costs that are not tied to one sale.',
+          h('div', { class: 'empty-actions' }, h('button', { class: 'btn primary', onclick: () => expenseModal(store) }, icon('plus'), 'Add an expense'))));
+
+    const catCard = h('div', { class: 'card cat-card' },
+      h('div', { class: 'card-head' }, h('div', null, h('h2', null, 'Totals by category'), h('p', { class: 'sub' }, scope))),
+      byCat.length ? [
+        h('div', { class: 'cat-list' }, byCat.map((c) => h('div', { class: 'cat-row' }, h('div', { class: 'cat-top' }, h('span', null, c.category), h('b', { class: 'num' }, fm(c.amount))), progress(c.amount, maxCat)))),
+        h('div', { class: 'cat-total' }, h('span', null, 'Total'), h('b', { class: 'num' }, fm(total)))
+      ] : h('p', { class: 'muted small' }, 'Nothing to total yet.'));
+
+    return h('div', null,
+      h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Expenses'), h('p', null, 'Costs that are not tied to one sale')),
+        h('button', { class: 'btn primary', onclick: () => expenseModal(store) }, icon('plus'), 'Add an expense')),
+      h('div', { class: 'exp-grid' }, listCard, catCard));
+  }
+
+  /* ---------- Months ---------- */
+  function renderMonths({ state }) {
+    const data = PL.getMonthsData(state.sales, state.expenses, state.products, state.settings.fees);
+    const t = PL.summarize(state.sales, state.expenses, state.products, state.settings.fees, null);
+    return h('div', null,
+      h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Months'), h('p', null, 'Profit and loss, month by month')),
+        data.length ? h('button', { class: 'btn', onclick: () => { download(`shop-profit-months-${todayISO()}.csv`, PL.exportMonthsCSV(data), 'text/csv'); toast('Months exported'); } }, icon('download'), 'Export CSV') : null),
+      h('div', { class: 'card' }, data.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'list months-table' },
+        h('thead', null, h('tr', null, th('Month'), th('Gross sales', 'r'), th('Etsy fees', 'r hide-sm'), th('What you kept', 'r hide-sm'), th('Your costs', 'r hide-sm'), th('Profit', 'r'), th('Margin', 'r'))),
+        h('tbody', null, data.map((m) => h('tr', null,
+          h('td', { class: 'nowrap' }, h('b', null, PL.fmtMonth(m.month))),
+          h('td', { class: 'r num' }, fm(m.gross)),
+          h('td', { class: 'r num hide-sm' }, fm(m.fees)),
+          h('td', { class: 'r num hide-sm' }, fm(m.net)),
+          h('td', { class: 'r num hide-sm' }, fm(m.costs)),
+          h('td', { class: 'r num' }, h('b', { class: tone(m.profit) }, fm(m.profit))),
+          h('td', { class: 'r num' }, pct(m.margin, 1))))),
+        h('tfoot', null, h('tr', null,
+          h('td', null, 'Total'),
+          h('td', { class: 'r num' }, fm(t.gross)),
+          h('td', { class: 'r num hide-sm' }, fm(t.fees)),
+          h('td', { class: 'r num hide-sm' }, fm(t.net)),
+          h('td', { class: 'r num hide-sm' }, fm(t.costs)),
+          h('td', { class: 'r num' }, h('span', { class: tone(t.profit) }, fm(t.profit))),
+          h('td', { class: 'r num' }, pct(t.margin, 1)))))) :
+        h('div', { class: 'empty' }, h('b', null, 'No months yet'), 'Once you add sales or expenses, each month gets a row here.')),
+      data.length ? h('p', { class: 'footnote' }, FOOTNOTE) : null);
+  }
+
+  /* ---------- Settings ---------- */
+  function renderSettings({ state, app }) {
+    const cs = state.settings.currency || '$';
+    const feeDefs = [
+      { key: 'listing', label: 'Listing fee', unit: cs, hint: 'Etsy charges $0.20 per item sold (per quantity)' },
+      { key: 'transactionPct', label: 'Transaction fee', unit: '%', pct: true, hint: 'Etsy charges 6.5% of item price + shipping' },
+      { key: 'processingPct', label: 'Payment processing', unit: '%', pct: true, hint: '3% of price + shipping + sales tax' },
+      { key: 'processingFixed', label: 'Processing, fixed part', unit: cs, hint: '$0.25 once per order, not per item' },
+      { key: 'regulatoryPct', label: 'Regulatory operating fee', unit: '%', pct: true, hint: 'Only in some countries, such as the UK. 0 in the US' },
+      { key: 'offsitePct', label: 'Offsite Ads fee', unit: '%', pct: true, hint: '15% of the order when a sale comes from an Offsite Ad' },
+      { key: 'offsiteCap', label: 'Offsite Ads cap per order', unit: cs, hint: 'The most Etsy can charge on one order ($100 by default)' }
+    ];
+    const feeField = (f) => {
+      const input = h('input', { id: 'fee_' + f.key, type: 'number', min: '0', max: f.pct ? '100' : null, step: '0.01', inputmode: 'decimal', value: f.unit === cs ? Number(state.settings.fees[f.key]).toFixed(2) : String(state.settings.fees[f.key]) });
+      input.addEventListener('change', () => {
+        const v = input.value.trim(); const n = Number(v);
+        if (v === '' || !Number.isFinite(n) || n < 0 || (f.pct && n > 100)) { toast(`${f.label} needs a number ${f.pct ? 'from 0 to 100' : 'of 0 or more'}`); app.render(); return; }
+        store.update((x) => { x.settings.fees[f.key] = n; });
+        toast('Fee rates updated');
+      });
+      return h('div', { class: 'fee-item' }, h('label', { for: 'fee_' + f.key }, f.label), h('div', { class: 'unit-input' }, input, h('span', { class: 'unit' }, f.unit)), h('span', { class: 'hint' }, f.hint));
+    };
+    const resetFees = async () => {
+      if (await confirmDialog('Reset every fee rate to the US defaults? All your numbers will recalculate.', 'Reset rates', true)) {
+        store.update((x) => { x.settings.fees = { ...FEE_DEFAULTS }; });
+        toast('Fee rates reset to US defaults');
+      }
+    };
+    return h('div', null,
+      h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Settings'), h('p', null, 'Your shop, Etsy fee rates and how the app looks'))),
+      h('div', { class: 'card' },
+        h('div', { class: 'card-head' }, h('h2', null, 'Your shop')),
+        h('div', { class: 'row2 shop-row' },
+          h('div', { class: 'field' }, h('label', { for: 'shopName' }, 'Shop name'), h('input', { id: 'shopName', type: 'text', value: state.settings.shopName || '', placeholder: 'Shown on your dashboard', onchange: (e) => store.update((x) => { x.settings.shopName = e.target.value.trim(); }) })),
+          h('div', { class: 'field' }, h('label', { for: 'currency' }, 'Currency symbol'), h('input', { id: 'currency', type: 'text', maxlength: 4, value: cs, onchange: (e) => store.update((x) => { x.settings.currency = e.target.value.trim() || '$'; }) })))),
+      h('div', { class: 'card', style: { marginTop: '16px' } },
+        h('div', { class: 'card-head' }, h('div', null, h('h2', null, 'Etsy fee rates'), h('p', { class: 'sub' }, 'Every screen recalculates the moment you change a rate. Check your own Etsy statement if your shop is outside the US.')),
+          h('button', { class: 'btn', onclick: resetFees }, 'Reset to US defaults')),
+        h('div', { class: 'fee-grid' }, feeDefs.map(feeField))),
+      h('div', { class: 'grid g2', style: { marginTop: '16px' } },
+        themeCard(store, COLORWAYS, getSettings, setSettings),
+        backupCard(store, { filePrefix: 'shop-profit', sample: true, onLoadSample: window.__loadSample })));
+  }
+
+  /* ---------- App ---------- */
+  let appRef = null;
+  const app = () => appRef;
+  const wrap = (fn) => (ctx) => { PL.normalizeState(ctx.state); return fn(ctx); };
+  const screens = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'home', render: wrap(renderDashboard) },
+    { id: 'sales', label: 'Sales', icon: 'receipt', render: wrap(renderSales) },
+    { id: 'products', label: 'Products', icon: 'box', render: wrap(renderProducts) },
+    { id: 'expenses', label: 'Expenses', icon: 'wallet', render: wrap(renderExpenses) },
+    { id: 'months', label: 'Months', icon: 'chart', render: wrap(renderMonths) },
+    { id: 'settings', label: 'Settings', icon: 'settings', render: wrap(renderSettings) }
+  ];
+
+  PL.normalizeState(store.get());
+  appRef = createApp({ name: 'Shop Profit Desk', tagline: 'for Etsy sellers', mark: 'P', screens, store, colorways: COLORWAYS, getSettings });
+})();
+
+</script>
+</body>
+</html>
