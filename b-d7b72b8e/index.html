@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Budget Tracker</title>
+<style>
+/* PaperDigitalTrailCo app kit — shared design system. Apps set the --accent family per colorway in app.css. */
+:root{
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-ui);
+  --bg:#f7f5f1; --surface:#ffffff; --surface-2:#f1eee8; --ink:#1f2328; --ink-2:#5b6169; --line:#e4dfd6;
+  --accent:#4f7a64; --accent-ink:#ffffff; --accent-soft:#e3ece6;
+  --good:#2f7a4f; --good-soft:#e2f1e7; --warn:#a8641a; --warn-soft:#f8ecdc; --bad:#b3342f; --bad-soft:#f8e1df;
+  --c1:var(--accent); --c2:#c9a46a; --c3:#8aa7c2; --c4:#c98b8b; --c5:#9b8ec4; --c6:#7fb0a3; --c7:#d4b483; --c8:#a3a3a3;
+  --radius:14px; --radius-sm:9px; --shadow:0 1px 2px rgba(20,20,20,.05),0 6px 20px rgba(20,20,20,.05);
+  --side:236px;
+  color-scheme: light;
+}
+[data-night="1"]{
+  --bg:#15171a; --surface:#1d2024; --surface-2:#24282d; --ink:#eceef0; --ink-2:#a3a9b1; --line:#30353b;
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, #1d2024);
+  --good:#5fc48a; --good-soft:#1f3328; --warn:#e0a259; --warn-soft:#3a2c1b; --bad:#ef7a72; --bad-soft:#3d2321;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.15;font-weight:650}
+h1{font-size:28px} h2{font-size:19px} h3{font-size:15px}
+.muted{color:var(--ink-2)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+
+/* Shell */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100%}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-family:var(--font-display)}
+.brand b{display:block;font-family:var(--font-display);font-size:16px}
+.brand span{display:block;font-size:12.5px;color:var(--ink-2)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:550}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.nav svg{width:18px;height:18px;flex:none}
+.side-foot{margin-top:auto;font-size:12px;color:var(--ink-2);padding:0 6px}
+.main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1180px;width:100%}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.page-head p{margin:4px 0 0;color:var(--ink-2)}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{flex:none}
+  .brand > div:not(.brand-mark),.side-foot{display:none}
+  .nav{flex-direction:row;flex:1;min-width:0;overflow-x:auto;gap:2px;scrollbar-width:none;justify-content:space-between}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:none;white-space:nowrap;padding:8px 10px}
+  .nav a:last-child{margin-right:2px}
+  .side{padding-right:14px}
+  .nav a span{display:none}
+  .nav a[aria-current="page"] span{display:inline}
+  .main{padding:18px 14px 60px}
+}
+
+/* Surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi.hero{background:var(--accent-soft);border-color:transparent}
+.kpi label{display:block;font-size:12.5px;color:var(--ink-2);font-weight:550}
+.kpi b{display:block;font-family:var(--font-display);font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+
+/* Controls */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:38px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:30px;padding:4px 10px;font-size:13px}
+.btn svg{width:16px;height:16px}
+.btn:focus-visible,.nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea,input.inline,select.inline{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 11px;font-size:16px;width:100%}
+.field .hint{font-size:12.5px;color:var(--ink-2)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+
+/* Status */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.accent{background:var(--accent-soft);color:var(--ink)}
+.progress{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.progress.over>span{background:var(--bad)}
+
+/* Lists & tables */
+.list{width:100%;border-collapse:collapse}
+.list th{font-size:12.5px;text-align:left;color:var(--ink-2);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.list td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.list tr:last-child td{border-bottom:0}
+.list td.r,.list th.r{text-align:right}
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.items{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .grow{flex:1}
+.empty{text-align:center;padding:28px 12px;color:var(--ink-2)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-display);font-size:17px;margin-bottom:4px}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(15,17,20,.38);display:grid;place-items:center;padding:16px;z-index:50;animation:fade .14s ease}
+.modal{background:var(--surface);border-radius:18px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{margin-bottom:14px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;animation:rise .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Charts */
+.chart{width:100%;display:block}
+.chart text{fill:var(--ink-2);font-size:11.5px;font-family:var(--font-ui)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{border:2px solid transparent;border-radius:12px;padding:4px;background:none;cursor:pointer;text-align:center;font-size:12.5px;color:var(--ink-2)}
+.swatch i{display:block;width:64px;height:38px;border-radius:9px;margin-bottom:4px}
+.swatch[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-weight:550}
+
+</style>
+<style>
+/* The Calm Wedding Planner — an editorial, warm-ivory theme on top of the shared kit. */
+
+/* ---------- base tokens (light only, so night mode keeps the kit's dark palette) ---------- */
+:root {
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+html:not([data-night="1"]) {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-2: #f5f0e7;
+  --ink: #272320;
+  --ink-2: #736b61;
+  --line: #eae2d5;
+  --good: #3d7a58;
+  --good-soft: #e7f1ea;
+  --warn: #9a6a24;
+  --warn-soft: #f9eeda;
+  --bad: #a8443c;
+  --bad-soft: #f9e7e3;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(62, 50, 32, 0.04), 0 12px 28px -16px rgba(62, 50, 32, 0.22);
+}
+html:not([data-night="1"]) body {
+  background-image: radial-gradient(1100px 520px at 78% -12%, #fff6e7 0%, rgba(255, 255, 255, 0) 62%);
+  background-repeat: no-repeat;
+}
+
+/* ---------- colorways ---------- */
+[data-colorway="eucalyptus"] {
+  --accent: #5f8270; --accent-ink: #ffffff; --accent-soft: #e7eee9;
+  --c1: var(--accent); --c2: #9db8a7; --c3: #d9c6a3; --c4: #c9a1a4; --c5: #a8bccf;
+  --c6: #c3b6d6; --c7: #e0c9a6; --c8: #b9b3a8;
+}
+[data-colorway="blush"] {
+  --accent: #c27f86; --accent-ink: #3b2429; --accent-soft: #f8eaeb;
+  --c1: var(--accent); --c2: #d5a2a6; --c3: #e6c6b8; --c4: #c9a2a0; --c5: #a8a2bd;
+  --c6: #d9c1b0; --c7: #b7c3b0; --c8: #c3b6ad;
+}
+[data-colorway="champagne"] {
+  --accent: #a88a55; --accent-ink: #33291a; --accent-soft: #f6efe2;
+  --c1: var(--accent); --c2: #c9b287; --c3: #dcccb2; --c4: #c6a8a0; --c5: #a9b3b9;
+  --c6: #b7b09a; --c7: #e0cfc0; --c8: #b9ada0;
+}
+[data-colorway="dustyblue"] {
+  --accent: #6f8aa6; --accent-ink: #ffffff; --accent-soft: #e8eef4;
+  --c1: var(--accent); --c2: #9db3c8; --c3: #c4d0da; --c4: #d3bfb4; --c5: #b0a8bd;
+  --c6: #a9c0b5; --c7: #d8c9a8; --c8: #b3b6bb;
+}
+[data-colorway="terracotta"] {
+  --accent: #b0674a; --accent-ink: #ffffff; --accent-soft: #f8eae3;
+  --c1: var(--accent); --c2: #c98a70; --c3: #ddb69d; --c4: #c9a8a0; --c5: #b8a89a;
+  --c6: #a9b5a5; --c7: #d9c4a8; --c8: #bdaead;
+}
+/* night mode keeps the accent but mixes a softer tint (must come after the colorway rules) */
+[data-night="1"] {
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, #1d2024);
+}
+
+/* ---------- typography ---------- */
+h1 { font-size: clamp(27px, 3vw, 36px); font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-family: var(--font-display); font-size: 16.5px; font-weight: 600; }
+.page-head { margin-bottom: 22px; align-items: flex-start; }
+.page-head p { max-width: 58ch; }
+.eyebrow { font-size: 10.5px; letter-spacing: 0.17em; text-transform: uppercase; color: var(--ink-2); font-weight: 650; }
+.sub { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+.brand b { letter-spacing: -0.01em; }
+.brand-mark { font-size: 18px; }
+
+/* ---------- shell polish ---------- */
+.side { padding: 24px 14px; }
+.nav a { font-weight: 550; }
+.nav a[aria-current="page"] { font-weight: 650; }
+.main { padding-top: 30px; }
+
+/* ---------- cards & KPIs ---------- */
+.card { padding: 20px 22px; }
+.card-head { align-items: flex-start; }
+.card-head > .btn, .card-head > a.btn { flex: none; }
+.kpi { border-radius: var(--radius); padding: 15px 17px; }
+.kpi label { font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; font-weight: 650; }
+.kpi b { font-size: 29px; letter-spacing: -0.02em; margin-top: 6px; }
+.kpi small { margin-top: 4px; }
+.kpi .soft { color: var(--ink-2); font-size: 21px; letter-spacing: -0.01em; }
+.kpi.hero { background: linear-gradient(155deg, var(--accent-soft), color-mix(in srgb, var(--accent) 6%, var(--surface))); }
+.kpi.hero b { color: color-mix(in srgb, var(--accent) 78%, var(--ink)); }
+.kpi.alert { background: var(--bad-soft); border-color: transparent; }
+.kpi.alert b { color: var(--bad); }
+
+/* ---------- hero ---------- */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.hero {
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  padding: 22px 24px 20px;
+  background: linear-gradient(158deg, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%, var(--surface) 62%);
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
+}
+.hero::after {
+  content: ""; position: absolute; right: -78px; bottom: -110px; width: 250px; height: 250px;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  pointer-events: none;
+}
+.hero::before {
+  content: ""; position: absolute; right: 40px; bottom: -150px; width: 250px; height: 250px;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+}
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+.hero-top .eyebrow { font-size: 11.5px; color: color-mix(in srgb, var(--accent) 62%, var(--ink)); }
+.count-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: auto 0; padding: 16px 0 10px; position: relative; z-index: 1; }
+.count-num { font-family: var(--font-display); font-size: clamp(54px, 6.4vw, 82px); line-height: 0.92; letter-spacing: -0.035em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.count-unit { font-family: var(--font-display); font-size: 19px; color: var(--ink-2); letter-spacing: 0.005em; }
+.hero-foot { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 14px; border-top: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); padding-top: 14px; margin-top: auto; position: relative; z-index: 1; }
+.hero-fact b { display: block; font-size: 13.5px; font-weight: 600; margin-top: 3px; line-height: 1.35; }
+.hero-prompt { padding: 14px 0 6px; max-width: 46ch; position: relative; z-index: 1; }
+.hero-prompt h2 { font-size: 24px; }
+.hero-prompt p { margin: 8px 0 16px; }
+
+/* ---------- donut card ---------- */
+.donut-card { display: flex; flex-direction: column; }
+.donut-card .card-head { margin-bottom: 6px; }
+.donut-card .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 12px; font-size: 11.5px; margin-top: 4px; }
+.donut-card .legend span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.donut-foot { margin-top: auto; padding-top: 12px; }
+.donut-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.donut-line b { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---------- lists ---------- */
+.item { padding: 12px 0; }
+.item b { font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ink-2); margin-top: 7px; opacity: 0.55; }
+.dot.overdue { background: var(--bad); opacity: 1; }
+.dot.soon { background: var(--warn); opacity: 1; }
+.dot.paid { background: var(--good); opacity: 1; }
+.pay-line .grow { min-width: 0; }
+.pay-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+.pay-right b { font-variant-numeric: tabular-nums; }
+.pay-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.pay-actions .btn { min-height: 32px; }
+.group-total { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.pay-groups { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- tables ---------- */
+.list th { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 650; padding: 8px 10px; }
+.list td { padding: 12px 10px; }
+.list tbody tr:hover { background: color-mix(in srgb, var(--accent) 3%, transparent); }
+.list tfoot td { border-top: 1px solid var(--line); font-weight: 650; background: var(--surface-2); border-bottom: 0; }
+.list tfoot td:first-child { border-bottom-left-radius: 10px; }
+.list tfoot td:last-child { border-bottom-right-radius: 10px; }
+.budget-table .col-bar { width: 22%; min-width: 110px; padding-left: 18px; }
+.budget-table .progress { margin-top: 2px; }
+.plan-btn {
+  border: 0; background: none; padding: 2px 0; cursor: pointer; font: inherit; font-weight: 600;
+  color: var(--ink); border-bottom: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
+  font-variant-numeric: tabular-nums;
+}
+.plan-btn:hover { color: color-mix(in srgb, var(--accent) 80%, var(--ink)); border-bottom-color: var(--accent); }
+.over-amt { color: var(--bad); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.over-row td { background: color-mix(in srgb, var(--bad) 4%, transparent); }
+.tiny { font-size: 10.5px; padding: 2px 8px; letter-spacing: 0.02em; vertical-align: 1px; margin-left: 6px; }
+
+/* ---------- guests ---------- */
+.guest-head { flex-wrap: wrap; gap: 10px; }
+input.search { flex: 1 1 190px; max-width: 300px; min-width: 0; }
+.guest-table td { vertical-align: middle; }
+.guest-table .g-name { min-width: 150px; }
+.guest-table th:last-child, .guest-table td:last-child { width: 44px; }
+.pill.rsvp { border: 0; cursor: pointer; font-family: inherit; font-weight: 650; font-size: 12px; }
+.pill.rsvp:hover { filter: brightness(0.97); }
+.pill.off { background: var(--surface-2); color: var(--ink-2); }
+.plus { font-weight: 400; }
+
+/* ---------- home stat blocks ---------- */
+.stat-triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.stat-triple b { display: block; font-family: var(--font-display); font-size: 30px; line-height: 1.05; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-triple span { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 3px; }
+.seat-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.seat-line b { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.seat-note { margin: 9px 0 0; }
+.progress-line { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.progress-line .progress { flex: 1; }
+.next-grid { gap: 12px; }
+.next-item { background: var(--surface-2); border-radius: 12px; padding: 14px 15px; }
+.next-num { display: block; font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; color: color-mix(in srgb, var(--accent) 70%, var(--ink-2)); margin-bottom: 7px; }
+.next-item b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.next-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 7px; }
+
+/* ---------- budget ---------- */
+.head-note { margin: 3px 0 0; }
+.exp-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.exp-amt { text-align: right; flex: none; }
+.exp-amt b { font-variant-numeric: tabular-nums; }
+.exp-item .btn.ghost { color: var(--ink-2); }
+.exp-item .btn.ghost:hover { color: var(--ink); }
+
+/* ---------- checklist ---------- */
+.check-summary { margin-bottom: 16px; }
+.check-summary-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.check-big { font-family: var(--font-display); font-size: 24px; font-weight: 600; }
+.check-card { padding: 8px 22px 12px; }
+.window + .window { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+.window-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 14px 0 2px; }
+.window-head .pill { margin-left: auto; }
+.task-row { gap: 12px; }
+.task-row input[type="checkbox"] { flex: none; margin: 0; }
+.task-title { font-weight: 550; line-height: 1.4; }
+.task-row.done .task-title { color: var(--ink-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-2) 45%, transparent); }
+.task-row .grow { min-width: 0; }
+
+/* ---------- settings ---------- */
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 16px; }
+.field .field-label { font-size: 12.5px; font-weight: 650; color: var(--ink-2); }
+.field { margin-bottom: 14px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 1000px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .donut-card .legend { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 820px) {
+  h1 { font-size: 26px; }
+  .card { padding: 16px 16px; }
+  .kpi b { font-size: 24px; }
+  .count-num { font-size: 52px; }
+  .count-unit { font-size: 16px; }
+  .hero-foot { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hero-foot .hero-fact:first-child { grid-column: 1 / -1; }
+  .donut-card .legend { grid-template-columns: 1fr 1fr; }
+  .stat-triple b { font-size: 24px; }
+  .check-card { padding: 4px 16px 10px; }
+  .window-head { padding-top: 12px; }
+  .guest-table .col-opt, .budget-table .col-opt { display: none; }
+  .budget-table .col-bar { display: none; }
+  .list th, .list td { padding: 10px 6px; }
+  .budget-table td:first-child { min-width: 0; }
+  .budget-table { table-layout: auto; }
+  .budget-table td, .budget-table th { padding-left: 4px; padding-right: 4px; font-size: 14px; }
+  .budget-table th { font-size: 10.5px; letter-spacing: 0.06em; }
+  .budget-table .over-amt { font-size: 12.5px; white-space: nowrap; }
+  .budget-table .plan-btn { font-size: 14px; }
+  .pay-actions .btn { min-height: 30px; padding: 4px 9px; }
+  .pay-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px; align-items: start; }
+  .pay-row .grow { grid-column: 2 / 4; }
+  .pay-row .pay-right { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+  .pay-row .pay-actions { grid-column: 3; grid-row: 2; }
+  .pay-line { align-items: flex-start; }
+  .next-grid { grid-template-columns: minmax(0, 1fr); }
+  .page-head { gap: 12px; }
+  .page-head .toolbar { width: 100%; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .kpi.hero b, .kpi b { letter-spacing: -0.025em; }
+}
+@media (max-width: 430px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px 13px; }
+  .kpi b { font-size: 21px; }
+  .kpi small { font-size: 11.5px; }
+  .toolbar .btn { padding: 8px 11px; }
+  .page-head .toolbar .btn { flex: 1 1 auto; justify-content: center; }
+  .stat-triple { gap: 8px; }
+}
+
+/* guest sides line + checklist date banner */
+.side-line { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 10px; }
+.side-line b { color: var(--ink); font-weight: 600; margin-right: 2px; }
+.screen.checklist .banner { margin-bottom: 14px; }
+
+@media (max-width: 380px) {
+  .card { padding: 14px 12px; }
+  .budget-table td, .budget-table th, .budget-table .plan-btn { font-size: 13px; padding-left: 3px; padding-right: 3px; }
+  .budget-table th { font-size: 9.5px; letter-spacing: 0.03em; }
+  .budget-table .over-amt { font-size: 11.5px; }
+  .budget-table td:first-child b { font-size: 13.5px; }
+  .guest-table td, .guest-table th { padding-left: 3px; padding-right: 3px; }
+  .guest-table .g-name { word-break: break-word; }
+  .guest-table .pill.rsvp { padding-left: 8px; padding-right: 8px; }
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.APP_EDITION = 'budget';
+
+</script>
+<script>
+/* PaperDigitalTrailCo app kit — shared runtime. No dependencies, works from file:// offline.
+   Exposes window.Kit. Apps call Kit.createApp({...}) once. Read KIT_API.md before using. */
+(function () {
+  'use strict';
+
+  /* ---------- DOM ---------- */
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'html') el.innerHTML = v; // only for trusted static SVG from Kit.icon
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, ...kids) {
+    const el = document.createElementNS(svgNS, tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
+    for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+
+  /* ---------- Icons (24px stroke paths) ---------- */
+  const ICONS = {
+    home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+    wallet: 'M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 13h2',
+    calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+    users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5',
+    check: 'M4 12l5 5L20 6',
+    list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+    settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+    chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    box: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+    receipt: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',
+    plus: 'M12 5v14M5 12h14',
+    upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
+    download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+    heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+    edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+    tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01'
+  };
+  function icon(name) {
+    const d = ICONS[name] || ICONS.list;
+    return h('span', { html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>` }).firstChild;
+  }
+
+  /* ---------- Format & dates (local time, never toISOString for dates) ---------- */
+  let CURRENCY = '$';
+  function money(n, opts = {}) {
+    const v = Number(n) || 0;
+    const neg = v < 0;
+    const s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: opts.cents === false ? 0 : 2, maximumFractionDigits: opts.cents === false ? 0 : 2 });
+    return (neg ? '−' : '') + CURRENCY + s;
+  }
+  const pct = (n, d = 0) => (Number.isFinite(n) ? (n * 100).toFixed(d) : '0') + '%';
+  const pad = (n) => String(n).padStart(2, '0');
+  function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function parseISO(iso) { if (!iso) return null; const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); if (!y || !m || !d) return null; return new Date(y, m - 1, d); }
+  function toISO(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
+  function addDays(iso, n) { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
+  function addMonths(iso, n) { const d = parseISO(iso); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return toISO(d); }
+  function daysBetween(fromISO, toISO_) { const a = parseISO(fromISO), b = parseISO(toISO_); if (!a || !b) return null; return Math.round((b - a) / 86400000); }
+  function fmtDate(iso, opts) { const d = parseISO(iso); return d ? d.toLocaleDateString(undefined, opts || { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; }
+  function monthKey(iso) { return String(iso || '').slice(0, 7); }
+  function fmtMonth(key) { const d = parseISO(key + '-01'); return d ? d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : key; }
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const sum = (arr, f = (x) => x) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+  const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+  /* ---------- Store (localStorage, versioned, never throws) ---------- */
+  function createStore({ key, version, defaults, migrate }) {
+    let state;
+    const listeners = new Set();
+    function load() {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          let parsed = JSON.parse(raw);
+          if (parsed && parsed._v !== version && migrate) parsed = migrate(parsed);
+          if (parsed && typeof parsed === 'object') return Object.assign(defaults(), parsed, { _v: version });
+        }
+      } catch (e) { console.warn('[kit] load failed, starting fresh', e); }
+      return Object.assign(defaults(), { _v: version });
+    }
+    state = load();
+    let storageOK = true;
+    function persist() {
+      try { localStorage.setItem(key, JSON.stringify(state)); storageOK = true; }
+      catch (e) { storageOK = false; console.warn('[kit] save failed', e); }
+    }
+    return {
+      get: () => state,
+      storageOK: () => storageOK,
+      update(fn) { const r = fn(state); if (r && typeof r === 'object') state = r; state._savedAt = new Date().toISOString(); persist(); listeners.forEach((l) => l(state)); },
+      replace(next) { state = Object.assign(defaults(), next, { _v: version }); persist(); listeners.forEach((l) => l(state)); },
+      reset() { state = Object.assign(defaults(), { _v: version }); persist(); listeners.forEach((l) => l(state)); },
+      subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+      exportJSON: () => JSON.stringify(state, null, 2),
+      key
+    };
+  }
+
+  /* ---------- Files: download / pick / CSV ---------- */
+  function download(filename, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const a = h('a', { href: URL.createObjectURL(blob), download: filename });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function pickFile(accept) {
+    return new Promise((resolve) => {
+      const inp = h('input', { type: 'file', accept, style: { display: 'none' } });
+      inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return resolve(null); const r = new FileReader(); r.onload = () => resolve({ name: f.name, text: String(r.result) }); r.onerror = () => resolve(null); r.readAsText(f); inp.remove(); });
+      document.body.append(inp); inp.click();
+    });
+  }
+  function parseCSV(text) {
+    const rows = []; let row = [], field = '', q = false;
+    const t = String(text).replace(/^﻿/, '');
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    const clean = rows.filter((r) => r.some((x) => x.trim() !== ''));
+    if (!clean.length) return { headers: [], records: [] };
+    const headers = clean[0].map((x) => x.trim());
+    const records = clean.slice(1).map((r) => Object.fromEntries(headers.map((hd, i) => [hd, (r[i] ?? '').trim()])));
+    return { headers, records };
+  }
+  function toCSV(headers, rows) {
+    const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [headers.map(esc).join(','), ...rows.map((r) => headers.map((hd) => esc(r[hd])).join(','))].join('\r\n');
+  }
+  const num = (v) => { if (v == null) return 0; const s = String(v).replace(/[^0-9.\-]/g, ''); const n = parseFloat(s); return Number.isFinite(n) ? n : 0; };
+
+  /* ---------- Overlays ---------- */
+  function toast(msg) { const t = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(t); setTimeout(() => t.remove(), 2200); }
+  function openModal(title, bodyNodes, actions) {
+    return new Promise((resolve) => {
+      const close = (val) => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(val); };
+      const onKey = (e) => { if (e.key === 'Escape') close(null); };
+      const ov = h('div', { class: 'overlay', onclick: (e) => { if (e.target === ov) close(null); } },
+        h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', null, title), bodyNodes, h('div', { class: 'modal-actions' }, actions(close))));
+      document.addEventListener('keydown', onKey);
+      document.body.append(ov);
+      const first = ov.querySelector('input,select,textarea,button'); if (first) first.focus();
+    });
+  }
+  function confirmDialog(message, okLabel = 'Confirm', danger = false) {
+    return openModal('Are you sure?', h('p', null, message), (close) => [
+      h('button', { class: 'btn', onclick: () => close(false) }, 'Cancel'),
+      h('button', { class: 'btn primary' + (danger ? ' danger' : ''), onclick: () => close(true) }, okLabel)
+    ]).then(Boolean);
+  }
+  /* fields: [{name,label,type:'text'|'number'|'date'|'select'|'textarea'|'checkbox'|'money', options:[{value,label}]|[string], value, required, hint, half:true}] */
+  function formModal({ title, fields, submitLabel = 'Save', onDelete }) {
+    const inputs = {};
+    const build = (f) => {
+      const id = 'f_' + f.name;
+      let input;
+      if (f.type === 'select') {
+        input = h('select', { id, name: f.name }, (f.options || []).map((o) => { const v = typeof o === 'object' ? o.value : o; const l = typeof o === 'object' ? o.label : o; return h('option', { value: v, selected: String(v) === String(f.value ?? '') }, l); }));
+      } else if (f.type === 'textarea') input = h('textarea', { id, name: f.name, rows: 3 }, f.value ?? '');
+      else if (f.type === 'checkbox') input = h('input', { id, name: f.name, type: 'checkbox', checked: !!f.value });
+      else input = h('input', { id, name: f.name, type: f.type === 'money' ? 'number' : (f.type || 'text'), step: f.type === 'money' ? '0.01' : (f.step || null), min: f.min ?? (f.type === 'money' ? 0 : null), max: f.max ?? null, value: f.value ?? '', required: !!f.required, placeholder: f.placeholder || null, inputmode: f.type === 'money' ? 'decimal' : null });
+      inputs[f.name] = { el: input, f };
+      return h('div', { class: 'field' }, h('label', { for: id }, f.label), input, f.hint ? h('span', { class: 'hint' }, f.hint) : null);
+    };
+    const nodes = []; let pair = [];
+    for (const f of fields) { if (f.half) { pair.push(build(f)); if (pair.length === 2) { nodes.push(h('div', { class: 'row2' }, pair)); pair = []; } } else { if (pair.length) { nodes.push(h('div', { class: 'row2' }, pair)); pair = []; } nodes.push(build(f)); } }
+    if (pair.length) nodes.push(h('div', { class: 'row2' }, pair));
+    const form = h('form', { novalidate: true }, nodes);
+    return openModal(title, form, (close) => {
+      const read = () => { const out = {}; for (const [k, { el, f }] of Object.entries(inputs)) out[k] = f.type === 'checkbox' ? el.checked : (f.type === 'number' || f.type === 'money') ? (String(el.value).trim() === '' ? null : Number(el.value)) : el.value.trim(); return out; };
+      const submit = (e) => { if (e) e.preventDefault(); for (const { el, f } of Object.values(inputs)) {
+        if (f.type === 'checkbox') continue;
+        const v = String(el.value).trim();
+        if (f.required && !v) { el.focus(); toast(`${f.label} is required`); return; }
+        if ((f.type === 'number' || f.type === 'money') && v) {
+          const n = Number(v); const min = f.min ?? (f.type === 'money' ? 0 : null);
+          if (!Number.isFinite(n)) { el.focus(); toast(`${f.label} needs a number`); return; }
+          if (min != null && n < min) { el.focus(); toast(`${f.label} can't be below ${min}`); return; }
+          if (f.max != null && n > f.max) { el.focus(); toast(`${f.label} can't be above ${f.max}`); return; }
+        }
+      } close(read()); };
+      form.addEventListener('submit', submit);
+      return [onDelete ? h('button', { type: 'button', class: 'btn danger', style: { marginRight: 'auto' }, onclick: () => close({ __delete: true }) }, 'Delete') : null,
+        h('button', { type: 'button', class: 'btn', onclick: () => close(null) }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn primary', onclick: submit }, submitLabel)];
+    }).then((v) => { if (v && v.__delete && onDelete) { onDelete(); return null; } return v; });
+  }
+
+  /* ---------- Charts (SVG, sized to container, theme via CSS vars) ---------- */
+  const palette = (i) => `var(--c${(i % 8) + 1})`;
+  function barChart({ labels, series, height = 220, format = money, stacked = false }) {
+    // series: [{name, values:[], color?}]
+    const wrap = h('div');
+    const draw = () => {
+      wrap.textContent = '';
+      const W = Math.max(280, wrap.clientWidth || 600), H = height, padL = 52, padB = 26, padT = 10;
+      const totals = labels.map((_, i) => stacked ? sum(series, (sr) => Math.max(0, sr.values[i] || 0)) : Math.max(0, ...series.map((sr) => sr.values[i] || 0)));
+      const raw = Math.max(1, ...totals) / 4; const mag = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((c) => c >= raw); const max = step * 4;
+      const svg = s('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img' });
+      for (let g = 0; g <= 4; g++) { const y = padT + (H - padT - padB) * (g / 4); svg.append(s('line', { x1: padL, x2: W, y1: y, y2: y, stroke: 'var(--line)' })); svg.append(s('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end' }, format(max * (1 - g / 4), { cents: false }))); }
+      const bw = (W - padL) / labels.length; const inner = bw * 0.68; const nS = stacked ? 1 : series.length;
+      labels.forEach((lab, i) => {
+        let yAcc = H - padB;
+        series.forEach((sr, j) => {
+          const v = Math.max(0, sr.values[i] || 0); const hgt = (H - padT - padB) * (v / max);
+          const x = padL + i * bw + (bw - inner) / 2 + (stacked ? 0 : j * (inner / nS));
+          const y = stacked ? yAcc - hgt : H - padB - hgt; if (stacked) yAcc -= hgt;
+          const rect = s('rect', { x, y, width: Math.max(1, inner / nS - (stacked ? 0 : 2)), height: Math.max(0, hgt), rx: 3, fill: sr.color || palette(j) });
+          rect.append(s('title', null, `${lab} · ${sr.name}: ${format(sr.values[i] || 0)}`)); svg.append(rect);
+        });
+        svg.append(s('text', { x: padL + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle' }, lab));
+      });
+      wrap.append(svg);
+      if (series.length > 1) wrap.append(h('div', { class: 'legend' }, series.map((sr, j) => h('span', null, h('i', { style: { background: sr.color || palette(j) } }), sr.name))));
+    };
+    const ro = new ResizeObserver(() => draw()); ro.observe(wrap); requestAnimationFrame(draw);
+    return wrap;
+  }
+  function donutChart({ slices, size = 180, center, sub }) {
+    // slices: [{label, value, color?}]
+    const total = sum(slices, (x) => x.value);
+    const r = size / 2, sw = size * 0.16, rr = r - sw / 2, C = 2 * Math.PI * rr;
+    const svg = s('svg', { class: 'chart', viewBox: `0 0 ${size} ${size}`, width: size, height: size, role: 'img', style: 'max-width:100%' });
+    svg.append(s('circle', { cx: r, cy: r, r: rr, fill: 'none', stroke: 'var(--surface-2)', 'stroke-width': sw }));
+    let off = 0;
+    slices.forEach((sl, i) => { if (!total || sl.value <= 0) return; const len = C * (sl.value / total); const c = s('circle', { cx: r, cy: r, r: rr, fill: 'none', stroke: sl.color || palette(i), 'stroke-width': sw, 'stroke-dasharray': `${len} ${C - len}`, 'stroke-dashoffset': -off, transform: `rotate(-90 ${r} ${r})` }); c.append(s('title', null, `${sl.label}: ${money(sl.value)}`)); svg.append(c); off += len; });
+    if (center) { svg.append(s('text', { x: r, y: r + (sub ? -2 : 5), 'text-anchor': 'middle', style: `font-size:${size * 0.12}px;fill:var(--ink);font-weight:650;font-family:var(--font-display)` }, center)); }
+    if (sub) svg.append(s('text', { x: r, y: r + size * 0.1, 'text-anchor': 'middle', style: `font-size:${size * 0.065}px` }, sub));
+    const legend = h('div', { class: 'legend' }, slices.filter((x) => x.value > 0).map((sl, i) => h('span', null, h('i', { style: { background: sl.color || palette(slices.indexOf(sl)) } }), `${sl.label} ${total ? Math.round(sl.value / total * 100) : 0}%`)));
+    return h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center' } }, svg, legend);
+  }
+  function progress(value, max, over) { const p = max > 0 ? Math.min(100, (value / max) * 100) : 0; return h('div', { class: 'progress' + (over || value > max && max > 0 ? ' over' : ''), role: 'progressbar', 'aria-valuenow': Math.round(p), 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span', { style: { width: p + '%' } })); }
+
+  /* ---------- App shell + hash router ---------- */
+  function createApp({ name, tagline, mark, screens, store, colorways, getSettings, onBoot }) {
+    const root = document.getElementById('app');
+    const navLinks = {};
+    const nav = h('nav', { class: 'nav', 'aria-label': 'Sections' }, screens.map((sc) => (navLinks[sc.id] = h('a', { href: '#' + sc.id }, icon(sc.icon), h('span', null, sc.label)))));
+    const main = h('main', { class: 'main', id: 'main' });
+    const side = h('aside', { class: 'side' },
+      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, mark || name[0]), h('div', null, h('b', null, name), h('span', null, tagline || ''))),
+      nav, h('div', { class: 'side-foot' }, 'Saved on this device only. Nothing here connects to a bank or shop.'));
+    root.append(h('div', { class: 'app' }, side, main));
+    function applyTheme() {
+      const st = getSettings(store.get());
+      document.documentElement.dataset.colorway = st.colorway || (colorways[0] && colorways[0].id) || '';
+      document.documentElement.dataset.night = st.night ? '1' : '0';
+      CURRENCY = st.currency || '$';
+    }
+    function current() { const id = (location.hash || '').replace(/^#\/?/, ''); return screens.find((x) => x.id === id) || screens[0]; }
+    function render() {
+      applyTheme();
+      const sc = current();
+      for (const [id, a] of Object.entries(navLinks)) { if (id === sc.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+      const y = window.scrollY;
+      main.textContent = '';
+      try { main.append(sc.render({ state: store.get(), store, app })); }
+      catch (e) { console.error(e); main.append(h('div', { class: 'card' }, h('h2', null, 'Something went wrong on this screen'), h('p', { class: 'muted' }, String(e && e.message || e)))); }
+      if (render._same) window.scrollTo(0, y);
+      document.title = `${sc.label} · ${name}`;
+    }
+    const app = { render, go: (id) => { location.hash = id; }, applyTheme };
+    window.addEventListener('hashchange', () => { render._same = false; render(); window.scrollTo(0, 0); });
+    store.subscribe(() => { render._same = true; render(); });
+    if (onBoot) onBoot(app);
+    render();
+    return app;
+  }
+
+  /* ---------- Settings helpers shared by apps ---------- */
+  function themeCard(store, colorways, getSettings, setSettings) {
+    const st = getSettings(store.get());
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Look & feel')),
+      h('div', { class: 'swatches', role: 'group', 'aria-label': 'Colorway' }, colorways.map((c) => h('button', { class: 'swatch', 'aria-pressed': String(st.colorway === c.id), onclick: () => store.update((s0) => setSettings(s0, { colorway: c.id })) }, h('i', { style: { background: c.preview } }), c.label))),
+      h('label', { class: 'item', style: { borderBottom: '0', marginTop: '8px' } }, h('input', { type: 'checkbox', checked: !!st.night, onchange: (e) => store.update((s0) => setSettings(s0, { night: e.target.checked })) }), h('span', { class: 'grow' }, h('b', null, 'Night mode'), h('span', { class: 'muted small', style: { display: 'block' } }, 'Easier on the eyes after dark.'))));
+  }
+  function backupCard(store, { filePrefix, sample, onLoadSample }) {
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Your data')),
+      h('p', { class: 'muted small', style: { marginTop: 0 } }, 'Everything is saved in this browser on this device. Download a backup now and then. Clearing your browser history or site data erases it.'),
+      h('div', { class: 'toolbar' },
+        h('button', { class: 'btn', onclick: () => { download(`${filePrefix}-backup-${todayISO()}.json`, store.exportJSON(), 'application/json'); store.update((s0) => { s0._lastBackup = todayISO(); }); toast('Backup downloaded'); } }, icon('download'), 'Download a backup'),
+        h('button', { class: 'btn', onclick: async () => { const f = await pickFile('.json,application/json'); if (!f) return; try { const data = JSON.parse(f.text); if (!data || typeof data !== 'object') throw new Error('Not a backup file'); if (await confirmDialog('Replace everything in the app with this backup?', 'Restore')) { store.replace(data); toast('Backup restored'); } } catch (e) { toast('That file is not a valid backup'); } } }, icon('upload'), 'Restore a backup'),
+        sample ? h('button', { class: 'btn', onclick: async () => { if (await confirmDialog('Load the sample data? This replaces what is in the app now.', 'Load sample')) { onLoadSample(); toast('Sample data loaded'); } } }, 'Load sample data') : null,
+        h('button', { class: 'btn danger', onclick: async () => { if (await confirmDialog('Erase everything and start over? This cannot be undone unless you have a backup.', 'Erase everything', true)) { store.reset(); toast('Everything erased'); } } }, icon('trash'), 'Erase everything')));
+  }
+  function backupReminder(store, days = 30) {
+    const st = store.get(); const last = st._lastBackup;
+    const hasData = st._savedAt;
+    if (!hasData) return null;
+    const age = last ? daysBetween(last, todayISO()) : Infinity;
+    if (age < days) return null;
+    return h('div', { class: 'banner' }, h('span', null, last ? `Last backup ${age} days ago.` : 'You have not downloaded a backup yet.'), h('a', { href: '#settings', class: 'btn sm' }, 'Back up now'));
+  }
+
+  window.Kit = { h, s, icon, money, pct, todayISO, parseISO, toISO, addDays, addMonths, daysBetween, fmtDate, monthKey, fmtMonth, uid, sum, round2, num,
+    createStore, download, pickFile, parseCSV, toCSV, toast, openModal, confirmDialog, formModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder,
+    setCurrency: (c) => { CURRENCY = c || '$'; } };
+})();
+
+</script>
+<script>
+/* The Calm Wedding Planner — pure logic. No DOM, no storage, no network.
+   Every money / date / headcount rule lives here so the UI only renders numbers. */
+(function (global) {
+  'use strict';
+
+  /* ---------- ids ---------- */
+  let seq = 0;
+  function uid(prefix) {
+    seq += 1;
+    return String(prefix || 'id') + '_' + Date.now().toString(36) + seq.toString(36);
+  }
+
+  /* ---------- dates (local, plain YYYY-MM-DD strings) ---------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function isISO(v) {
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const [y, m, d] = v.split('-').map(Number);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    const dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+  function toISO(date) { return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()); }
+  function todayISO(now) { return toISO(now ? new Date(now) : new Date()); }
+  function addDays(iso, n) {
+    if (!isISO(iso) || !Number.isFinite(Number(n))) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    return toISO(new Date(y, m - 1, d + Number(n)));
+  }
+  function daysBetween(fromISO, toISO_) {
+    if (!isISO(fromISO) || !isISO(toISO_)) return null;
+    const a = fromISO.split('-').map(Number);
+    const b = toISO_.split('-').map(Number);
+    return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  /* ---------- numbers ---------- */
+  function toNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    const cleaned = String(v).replace(/[\s,]/g, '');
+    if (cleaned === '') return null;
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : null;
+  }
+  function numOr(v, fallback) { const n = toNum(v); return n === null ? fallback : n; }
+  function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+  function sum(arr, fn) { return (arr || []).reduce((a, x) => a + (Number(fn ? fn(x) : x) || 0), 0); }
+
+  /* ---------- catalogues ---------- */
+  const CATEGORY_NAMES = [
+    'Venue', 'Catering', 'Photography', 'Videography', 'Attire & beauty',
+    'Flowers & decor', 'Music & entertainment', 'Stationery', 'Rings',
+    'Cake & desserts', 'Transportation', 'Other'
+  ];
+
+  const WINDOWS = [
+    { id: '12+', label: 'A year or more ahead', short: '12+ months', offset: -365 },
+    { id: '9-12', label: '9 to 12 months ahead', short: '9–12 months', offset: -300 },
+    { id: '6-9', label: '6 to 9 months ahead', short: '6–9 months', offset: -210 },
+    { id: '3-6', label: '3 to 6 months ahead', short: '3–6 months', offset: -120 },
+    { id: '1-3', label: '1 to 3 months ahead', short: '1–3 months', offset: -60 },
+    { id: 'month', label: 'The month before', short: 'Final month', offset: -30 },
+    { id: 'week', label: 'The final week', short: 'Final week', offset: -7 }
+  ];
+  const WINDOW_IDS = WINDOWS.map((w) => w.id);
+  function windowInfo(id) { return WINDOWS.find((w) => w.id === id) || null; }
+
+  const TASK_LIBRARY = [
+    { window: '12+', title: 'Agree the guest count and the budget' },
+    { window: '12+', title: 'Choose a season and shortlist dates' },
+    { window: '12+', title: 'Book the venue' },
+    { window: '12+', title: 'Ask your wedding party' },
+    { window: '12+', title: 'Start a shared planning folder' },
+    { window: '9-12', title: 'Book the photographer' },
+    { window: '9-12', title: 'Book catering and plan a tasting' },
+    { window: '9-12', title: 'Choose your celebrant or officiant' },
+    { window: '9-12', title: 'Send save-the-dates' },
+    { window: '9-12', title: 'Book the band or DJ' },
+    { window: '9-12', title: 'Reserve hotel rooms for guests' },
+    { window: '6-9', title: 'Order the dress and the suit' },
+    { window: '6-9', title: 'Book hair and makeup trials' },
+    { window: '6-9', title: 'Send the invitations' },
+    { window: '6-9', title: 'Plan the ceremony order' },
+    { window: '6-9', title: 'Book the florist' },
+    { window: '6-9', title: 'Choose the cake' },
+    { window: '6-9', title: 'Arrange wedding insurance' },
+    { window: '3-6', title: 'Collect RSVPs and chase the quiet ones' },
+    { window: '3-6', title: 'Order the rings' },
+    { window: '3-6', title: 'Book the honeymoon' },
+    { window: '3-6', title: 'Book the marriage licence appointment' },
+    { window: '3-6', title: 'Finalise the menu' },
+    { window: '3-6', title: 'Book transport for the day' },
+    { window: '3-6', title: 'Buy gifts for the wedding party' },
+    { window: '1-3', title: 'Confirm final numbers with the caterer' },
+    { window: '1-3', title: 'Write your vows' },
+    { window: '1-3', title: 'Make the seating plan' },
+    { window: '1-3', title: 'Pay the final vendor balances' },
+    { window: '1-3', title: 'Confirm timings with every vendor' },
+    { window: '1-3', title: 'Break in your shoes' },
+    { window: 'month', title: 'Print menus and place cards' },
+    { window: 'month', title: 'Pack the wedding-day box' },
+    { window: 'month', title: 'Confirm the honeymoon booking' },
+    { window: 'month', title: 'Haircut and final fitting' },
+    { window: 'month', title: 'Send the schedule to your wedding party' },
+    { window: 'week', title: 'Pack for the wedding night' },
+    { window: 'week', title: 'Charge cameras and phones' },
+    { window: 'week', title: 'Hand over the day-of contact list' },
+    { window: 'week', title: 'Take a breath together' }
+  ];
+
+  const SIDES = [
+    { id: 'p1', key: 'p1' },
+    { id: 'p2', key: 'p2' },
+    { id: 'both', key: 'both' }
+  ];
+  const SIDE_IDS = SIDES.map((s) => s.id);
+  const RSVPS = ['pending', 'yes', 'no'];
+  const RSVP_LABEL = { pending: 'Waiting', yes: 'Coming', no: 'Can not come' };
+  const EXPENSE_STATUSES = ['idea', 'quoted', 'booked'];
+  const EXPENSE_STATUS_LABEL = { idea: 'Idea', quoted: 'Quoted', booked: 'Booked' };
+  const PAYMENT_STATUS_LABEL = { overdue: 'Overdue', soon: 'Due soon', later: 'Later', paid: 'Paid' };
+  const MEALS = ['Chicken', 'Fish', 'Vegetarian', 'Kids'];
+
+  /* ---------- default state ---------- */
+  function defaultCategories() {
+    return CATEGORY_NAMES.map((name, i) => ({ id: 'cat_' + (i + 1), name, planned: 0 }));
+  }
+  function defaultTasks() {
+    return TASK_LIBRARY.map((t, i) => ({ id: 'task_' + (i + 1), title: t.title, window: t.window, done: false, custom: false, due: null }));
+  }
+  function defaultSettings() {
+    return { colorway: 'eucalyptus', night: false, currency: '$', partner1: '', partner2: '', weddingDate: '', totalBudget: 0, guestTarget: 0 };
+  }
+  function defaultState() {
+    return { settings: defaultSettings(), categories: defaultCategories(), expenses: [], payments: [], guests: [], tasks: defaultTasks() };
+  }
+
+  /* Fill anything missing (old or foreign backups) so no screen ever meets undefined. Mutates in place. */
+  function normalizeState(state) {
+    if (!state || typeof state !== 'object') return state;
+    const def = defaultState();
+    state.settings = Object.assign(def.settings, state.settings && typeof state.settings === 'object' ? state.settings : {});
+    for (const key of ['categories', 'expenses', 'payments', 'guests', 'tasks']) {
+      if (!Array.isArray(state[key])) state[key] = def[key];
+      else state[key] = state[key].filter((x) => x && typeof x === 'object');
+    }
+    const expIds = new Set(state.expenses.map((e) => e.id));
+    state.payments = state.payments.filter((p) => expIds.has(p.expenseId));
+    return state;
+  }
+
+  /* ---------- money rules (single source of truth) ---------- */
+  function committedOf(expense) {
+    if (!expense || expense.status !== 'booked') return 0;
+    return toNum(expense.cost) === null ? 0 : toNum(expense.cost);
+  }
+  function projectedOf(expense) {
+    if (!expense) return 0;
+    const cost = toNum(expense.cost);
+    if (cost !== null) return cost;
+    const estimate = toNum(expense.estimate);
+    return estimate === null ? 0 : estimate;
+  }
+  function paidOf(state, expenseId) {
+    return sum((state.payments || []).filter((p) => p && p.expenseId === expenseId && p.paidOn), (p) => toNum(p.amount) || 0);
+  }
+  function paidTotal(state) {
+    return sum((state.payments || []).filter((p) => p && p.paidOn), (p) => toNum(p.amount) || 0);
+  }
+  function totalBudget(state) { return numOr(state.settings && state.settings.totalBudget, 0); }
+
+  function totals(state) {
+    const expenses = state.expenses || [];
+    const committed = round2(sum(expenses, committedOf));
+    const projected = round2(sum(expenses, projectedOf));
+    const paid = round2(paidTotal(state));
+    const budget = round2(totalBudget(state));
+    return {
+      budget,
+      committed,
+      projected,
+      paid,
+      leftToPay: Math.max(0, round2(committed - paid)),
+      budgetLeft: round2(budget - committed),
+      overBudget: budget > 0 && projected > budget,
+      paidRatio: committed > 0 ? Math.min(1, paid / committed) : 0,
+      committedRatio: budget > 0 ? Math.min(1, committed / budget) : 0,
+      projectedRatio: budget > 0 ? projected / budget : 0
+    };
+  }
+
+  function categoryStats(state) {
+    const expenses = state.expenses || [];
+    return (state.categories || []).map((cat) => {
+      const own = expenses.filter((e) => e && e.categoryId === cat.id);
+      const planned = numOr(cat.planned, 0);
+      const projected = round2(sum(own, projectedOf));
+      const paid = round2(sum(own, (e) => paidOf(state, e.id)));
+      return {
+        id: cat.id,
+        name: cat.name,
+        planned,
+        projected,
+        paid,
+        count: own.length,
+        remaining: Math.max(0, round2(planned - projected)),
+        over: planned > 0 && projected > planned,
+        ratio: planned > 0 ? Math.min(1, projected / planned) : 0
+      };
+    });
+  }
+
+  function plannedTotal(state) { return round2(sum(state.categories || [], (c) => numOr(c.planned, 0))); }
+  function unallocated(state) { return round2(totalBudget(state) - plannedTotal(state)); }
+
+  function expenseLabel(expense) {
+    if (!expense) return 'Payment';
+    const vendor = String(expense.vendor || '').trim();
+    const item = String(expense.item || '').trim();
+    if (vendor && item) return vendor + ' — ' + item;
+    return vendor || item || 'Payment';
+  }
+  function categoryName(state, id) {
+    const cat = (state.categories || []).find((c) => c.id === id);
+    return cat ? cat.name : 'Uncategorised';
+  }
+
+  /* ---------- payments ---------- */
+  function paymentStatus(payment, today) {
+    if (payment && payment.paidOn) return 'paid';
+    const due = payment && payment.due;
+    if (!isISO(due)) return 'later';
+    if (due < today) return 'overdue';
+    return daysBetween(today, due) <= 30 ? 'soon' : 'later';
+  }
+  function paymentsWithStatus(state, today) {
+    return (state.payments || []).filter(Boolean).map((p) => {
+      const expense = (state.expenses || []).find((e) => e.id === p.expenseId) || null;
+      return Object.assign({}, p, {
+        status: paymentStatus(p, today),
+        days: isISO(p.due) ? daysBetween(today, p.due) : null,
+        vendor: expense ? expense.vendor : '',
+        expense: expense
+      });
+    });
+  }
+  function byDue(a, b) { return String(a.due || '9999-99-99').localeCompare(String(b.due || '9999-99-99')); }
+  function paymentGroups(state, today) {
+    const all = paymentsWithStatus(state, today);
+    return {
+      overdue: all.filter((p) => p.status === 'overdue').sort(byDue),
+      soon: all.filter((p) => p.status === 'soon').sort(byDue),
+      later: all.filter((p) => p.status === 'later').sort(byDue),
+      paid: all.filter((p) => p.status === 'paid').sort((a, b) => String(b.paidOn || '').localeCompare(String(a.paidOn || '')) || byDue(a, b)),
+      all
+    };
+  }
+  function upcomingPayments(state, today, count) {
+    const g = paymentGroups(state, today);
+    const list = g.overdue.concat(g.soon, g.later);
+    return count ? list.slice(0, count) : list;
+  }
+
+  /* ---------- guests ---------- */
+  function plusOneCount(guest) { return guest && guest.plusOne ? 1 : 0; }
+  function guestCounts(guests) {
+    const list = guests || [];
+    const yes = list.filter((g) => g.rsvp === 'yes');
+    const no = list.filter((g) => g.rsvp === 'no');
+    const pending = list.filter((g) => g.rsvp !== 'yes' && g.rsvp !== 'no');
+    const plusOnes = sum(yes, plusOneCount);
+    return {
+      total: list.length,
+      yes: yes.length,
+      no: no.length,
+      pending: pending.length,
+      plusOnes,
+      attending: yes.length + plusOnes,
+      households: new Set(list.map((g) => (g.household || '').trim().toLowerCase()).filter(Boolean)).size,
+      meals: MEALS.reduce((out, meal) => { out[meal] = yes.filter((g) => g.meal === meal).length; return out; }, {})
+    };
+  }
+  function headcount(guests) { return guestCounts(guests).attending; }
+  function sideCounts(guests) {
+    const list = guests || [];
+    const out = { p1: { invited: 0, yes: 0, attending: 0 }, p2: { invited: 0, yes: 0, attending: 0 }, both: { invited: 0, yes: 0, attending: 0 } };
+    for (const g of list) {
+      const key = out[g.side] ? g.side : 'both';
+      out[key].invited += 1;
+      if (g.rsvp === 'yes') { out[key].yes += 1; out[key].attending += 1 + plusOneCount(g); }
+    }
+    return out;
+  }
+  function cycleRsvp(current) {
+    if (current === 'pending' || !current) return 'yes';
+    if (current === 'yes') return 'no';
+    return 'pending';
+  }
+  function filterGuests(guests, opts) {
+    const o = opts || {};
+    const q = String(o.query || '').trim().toLowerCase();
+    const rsvp = o.rsvp && o.rsvp !== 'all' ? o.rsvp : '';
+    return (guests || []).filter((g) => {
+      if (!g) return false;
+      if (rsvp) {
+        const reply = g.rsvp === 'yes' || g.rsvp === 'no' ? g.rsvp : 'pending';
+        if (reply !== rsvp) return false;
+      }
+      if (!q) return true;
+      const hay = [g.name, g.household, g.group, g.plusOneName, g.meal, g.table, g.email].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+  function parseGuestLines(text) {
+    return String(text || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+      const cut = line.search(/[,\t]/);
+      if (cut === -1) return { name: line, household: '' };
+      return { name: line.slice(0, cut).trim(), household: line.slice(cut + 1).replace(/^[\s,\t]+/, '').trim() };
+    }).filter((g) => g.name);
+  }
+  function sortGuests(guests) {
+    return (guests || []).slice().sort((a, b) => {
+      const h = String(a.household || a.name || '').localeCompare(String(b.household || b.name || ''));
+      return h !== 0 ? h : String(a.name || '').localeCompare(String(b.name || ''));
+    });
+  }
+  function newGuest(partial) {
+    return Object.assign({
+      id: uid('g'), name: '', household: '', side: 'both', group: '', rsvp: 'pending',
+      plusOne: false, plusOneName: '', meal: '', table: '', email: '', notes: ''
+    }, partial || {});
+  }
+
+  function guestKey(g) {
+    return String((g && g.name) || '').trim().toLowerCase().replace(/\s+/g, ' ') + '|' + String((g && g.household) || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  /* Split incoming guests into those worth adding and exact duplicates (same name + household,
+     either already on the list or repeated inside the incoming batch). */
+  function dedupeGuests(existing, incoming) {
+    const seen = new Set((existing || []).map(guestKey));
+    const add = [];
+    let skipped = 0;
+    for (const g of incoming || []) {
+      const key = guestKey(g);
+      if (seen.has(key)) { skipped += 1; continue; }
+      seen.add(key);
+      add.push(g);
+    }
+    return { add, skipped };
+  }
+
+  /* ---------- CSV ---------- */
+  function csvEscape(v) {
+    const s = v === null || v === undefined ? '' : String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(headers, rows) {
+    const lines = [headers.map(csvEscape).join(',')];
+    for (const row of rows) lines.push(headers.map((k) => csvEscape(row && row[k])).join(','));
+    return lines.join('\r\n');
+  }
+  function parseCSV(text) {
+    const raw = String(text === null || text === undefined ? '' : text).replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    // Spreadsheet apps in many locales save CSV with ; or tab separators: pick the one the header line uses.
+    const headLine = raw.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, '');
+    const count = (ch) => headLine.split(ch).length - 1;
+    const delim = count(',') >= count(';') && count(',') >= count('\t') ? ',' : (count(';') >= count('\t') ? ';' : '\t');
+    for (let i = 0; i < raw.length; i++) {
+      const c = raw[i];
+      if (quoted) {
+        if (c === '"') {
+          if (raw[i + 1] === '"') { field += '"'; i++; } else { quoted = false; }
+        } else field += c;
+      } else if (c === '"' && field === '') quoted = true;
+      else if (c === delim) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && raw[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    const clean = rows.filter((r) => r.some((x) => String(x).trim() !== ''));
+    if (!clean.length) return { headers: [], records: [] };
+    const headers = clean[0].map((h) => String(h).trim());
+    const records = clean.slice(1).map((r) => {
+      const rec = {};
+      headers.forEach((hd, i) => { rec[hd] = String(r[i] === undefined || r[i] === null ? '' : r[i]).trim(); });
+      return rec;
+    });
+    return { headers, records };
+  }
+
+  const GUEST_CSV_HEADERS = ['Name', 'Household', 'Side', 'Group', 'RSVP', 'Plus one', 'Plus one name', 'Meal', 'Table', 'Email', 'Notes'];
+  function sideExportName(side, names) {
+    const n = names || {};
+    if (side === 'p1') return String(n.partner1 || '').trim() || 'p1';
+    if (side === 'p2') return String(n.partner2 || '').trim() || 'p2';
+    return 'both';
+  }
+  function guestsToCSV(guests, names) {
+    return toCSV(GUEST_CSV_HEADERS, (guests || []).map((g) => ({
+      Name: g.name || '', Household: g.household || '', Side: sideExportName(g.side, names), Group: g.group || '',
+      RSVP: g.rsvp || 'pending', 'Plus one': g.plusOne ? 'Yes' : 'No', 'Plus one name': g.plusOneName || '',
+      Meal: g.meal || '', Table: g.table || '', Email: g.email || '', Notes: g.notes || ''
+    })));
+  }
+  function mapSide(v, names) {
+    const s = String(v || '').trim().toLowerCase();
+    const n1 = String((names && names.partner1) || '').trim().toLowerCase();
+    const n2 = String((names && names.partner2) || '').trim().toLowerCase();
+    if (s === 'p1' || s === 'partner 1' || s === 'partner1' || (n1 && s === n1)) return 'p1';
+    if (s === 'p2' || s === 'partner 2' || s === 'partner2' || (n2 && s === n2)) return 'p2';
+    if (s === 'both') return 'both';
+    return 'both';
+  }
+  function mapRsvp(v) {
+    const s = String(v || '').trim().toLowerCase();
+    if (s === 'yes' || s === 'y' || s === 'coming' || s === 'attending' || s === 'accepted' || s === 'confirmed') return 'yes';
+    if (s === 'no' || s === 'n' || s === 'declined' || s === 'cannot' || s === 'can not come' || s === "can't come" || s === 'regrets') return 'no';
+    return 'pending';
+  }
+  function mapBool(v) {
+    const s = String(v || '').trim().toLowerCase();
+    return s === 'yes' || s === 'y' || s === 'true' || s === '1';
+  }
+  function guestsFromCSV(text, names) {
+    const parsed = parseCSV(text);
+    if (!parsed.records.length) return [];
+    const keyOf = (name) => {
+      const want = String(name).toLowerCase().replace(/[^a-z]/g, '');
+      return parsed.headers.find((hd) => hd.toLowerCase().replace(/[^a-z]/g, '') === want) || null;
+    };
+    const map = {
+      name: keyOf('Name'), household: keyOf('Household'), side: keyOf('Side'), group: keyOf('Group'),
+      rsvp: keyOf('RSVP'), plusOne: keyOf('Plus one'), plusOneName: keyOf('Plus one name'),
+      meal: keyOf('Meal'), table: keyOf('Table'), email: keyOf('Email'), notes: keyOf('Notes')
+    };
+    return parsed.records.map((rec) => {
+      const get = (key) => (map[key] ? rec[map[key]] : '');
+      const name = String(get('name') || '').trim();
+      if (!name) return null;
+      return newGuest({
+        name,
+        household: String(get('household') || '').trim(),
+        side: mapSide(get('side'), names),
+        group: String(get('group') || '').trim(),
+        rsvp: mapRsvp(get('rsvp')),
+        plusOne: mapBool(get('plusOne')),
+        plusOneName: String(get('plusOneName') || '').trim(),
+        meal: String(get('meal') || '').trim(),
+        table: String(get('table') || '').trim(),
+        email: String(get('email') || '').trim(),
+        notes: String(get('notes') || '').trim()
+      });
+    }).filter(Boolean);
+  }
+
+  /* ---------- checklist ---------- */
+  function taskDue(task, weddingDate) {
+    if (!task) return null;
+    if (isISO(task.due)) return task.due;
+    if (!isISO(weddingDate)) return null;
+    const win = windowInfo(task.window);
+    if (!win) return null;
+    return addDays(weddingDate, win.offset);
+  }
+  function taskStatus(task, weddingDate, today) {
+    const due = taskDue(task, weddingDate);
+    const done = !!(task && task.done);
+    return { due, done, overdue: !done && !!due && due < today };
+  }
+  function tasksByWindow(state, today) {
+    const weddingDate = state.settings && state.settings.weddingDate;
+    return WINDOWS.map((win) => {
+      const items = (state.tasks || []).filter((t) => t && t.window === win.id).map((t) => {
+        const st = taskStatus(t, weddingDate, today);
+        return Object.assign({}, t, st);
+      }).sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return String(a.due || '9999').localeCompare(String(b.due || '9999'));
+      });
+      const done = items.filter((t) => t.done).length;
+      const windowDue = isISO(weddingDate) ? addDays(weddingDate, win.offset) : null;
+      return { id: win.id, label: win.label, short: win.short, items, done, total: items.length, due: windowDue };
+    });
+  }
+  function checklistProgress(state) {
+    const tasks = state.tasks || [];
+    const done = tasks.filter((t) => t && t.done).length;
+    const total = tasks.length;
+    return { done, total, ratio: total ? done / total : 0 };
+  }
+  function nextTasks(state, today, count) {
+    const weddingDate = state.settings && state.settings.weddingDate;
+    const open = (state.tasks || []).filter((t) => t && !t.done).map((t) => {
+      const st = taskStatus(t, weddingDate, today);
+      const win = windowInfo(t.window);
+      return Object.assign({}, t, st, { order: win ? WINDOW_IDS.indexOf(win.id) : 99 });
+    });
+    open.sort((a, b) => {
+      if (a.due && b.due && a.due !== b.due) return a.due.localeCompare(b.due);
+      if (a.due && !b.due) return -1;
+      if (!a.due && b.due) return 1;
+      return a.order - b.order;
+    });
+    return count ? open.slice(0, count) : open;
+  }
+
+  /* ---------- countdown ---------- */
+  function countdown(weddingDate, today) {
+    if (!isISO(weddingDate)) return { kind: 'none', days: null };
+    const diff = daysBetween(today, weddingDate);
+    if (diff === null) return { kind: 'none', days: null };
+    if (diff === 0) return { kind: 'today', days: 0 };
+    if (diff > 0) return { kind: 'future', days: diff };
+    return { kind: 'past', days: Math.abs(diff) };
+  }
+  function countdownText(cd) {
+    if (!cd || cd.kind === 'none') return 'Set your date';
+    if (cd.kind === 'today') return "It's today!";
+    if (cd.kind === 'past') return 'Married ' + cd.days + (cd.days === 1 ? ' day ago' : ' days ago');
+    return cd.days + (cd.days === 1 ? ' day to go' : ' days to go');
+  }
+
+  /* ---------- destructive ---------- */
+  function deleteExpense(state, expenseId) {
+    const before = (state.payments || []).length;
+    state.expenses = (state.expenses || []).filter((e) => e.id !== expenseId);
+    state.payments = (state.payments || []).filter((p) => p.expenseId !== expenseId);
+    return { removedPayments: before - state.payments.length };
+  }
+  function categoryHasExpenses(state, categoryId) {
+    return (state.expenses || []).some((e) => e && e.categoryId === categoryId);
+  }
+  function deleteCategory(state, categoryId) {
+    if (categoryHasExpenses(state, categoryId)) return { ok: false, reason: 'expenses' };
+    state.categories = (state.categories || []).filter((c) => c.id !== categoryId);
+    return { ok: true };
+  }
+
+  const WeddingLogic = {
+    // generic
+    uid, isISO, todayISO, addDays, daysBetween,
+    toNum, numOr, round2, sum,
+    // catalogues
+    CATEGORY_NAMES, WINDOWS, WINDOW_IDS, windowInfo, TASK_LIBRARY, SIDES, SIDE_IDS,
+    RSVPS, RSVP_LABEL, EXPENSE_STATUSES, EXPENSE_STATUS_LABEL, PAYMENT_STATUS_LABEL, MEALS,
+    // defaults
+    defaultSettings, defaultState, defaultCategories, defaultTasks,
+    // money
+    committedOf, projectedOf, paidOf, paidTotal, totalBudget, totals,
+    categoryStats, plannedTotal, unallocated, expenseLabel, categoryName,
+    // payments
+    paymentStatus, paymentsWithStatus, paymentGroups, upcomingPayments,
+    // guests
+    headcount, guestCounts, sideCounts, plusOneCount, cycleRsvp, filterGuests,
+    parseGuestLines, sortGuests, newGuest,
+    // csv
+    GUEST_CSV_HEADERS, csvEscape, toCSV, parseCSV, guestsToCSV, guestsFromCSV,
+    // checklist
+    taskDue, taskStatus, tasksByWindow, checklistProgress, nextTasks,
+    // countdown
+    countdown, countdownText,
+    // destructive
+    deleteExpense, categoryHasExpenses, deleteCategory,
+    // robustness
+    normalizeState, dedupeGuests
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = WeddingLogic;
+  if (global) global.WeddingLogic = WeddingLogic;
+})(typeof window !== 'undefined' ? window : null);
+
+</script>
+<script>
+/* The Calm Wedding Planner — sample data for listing screenshots and the "Load sample data" button.
+   Every date is computed from today so the countdown always reads 240 days. */
+(function (global) {
+  'use strict';
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function shift(today, days) {
+    const [y, m, d] = today.split('-').map(Number);
+    return iso(new Date(y, m - 1, d + Number(days)));
+  }
+
+  function build(today) {
+    const weddingDate = shift(today, 240);
+
+    const categories = [
+      { id: 'cat_1', name: 'Venue', planned: 7500 },
+      { id: 'cat_2', name: 'Catering', planned: 6800 },
+      { id: 'cat_3', name: 'Photography', planned: 2800 },
+      { id: 'cat_4', name: 'Videography', planned: 1200 },
+      { id: 'cat_5', name: 'Attire & beauty', planned: 2400 },
+      { id: 'cat_6', name: 'Flowers & decor', planned: 1800 },
+      { id: 'cat_7', name: 'Music & entertainment', planned: 1500 },
+      { id: 'cat_8', name: 'Stationery', planned: 600 },
+      { id: 'cat_9', name: 'Rings', planned: 1400 },
+      { id: 'cat_10', name: 'Cake & desserts', planned: 500 },
+      { id: 'cat_11', name: 'Transportation', planned: 700 },
+      { id: 'cat_12', name: 'Other', planned: 800 }
+    ];
+
+    const expenses = [
+      { id: 'e1', categoryId: 'cat_1', vendor: 'Willow Creek Barn', item: 'Barn, ceremony lawn and getting-ready suite', estimate: 6800, cost: 6800, status: 'booked', notes: 'Includes Friday setup and the fire pit.' },
+      { id: 'e2', categoryId: 'cat_2', vendor: 'Hearth & Thistle', item: 'Dinner for 120, family style', estimate: 6200, cost: 6200, status: 'booked', notes: 'Tasting booked for early spring.' },
+      { id: 'e3', categoryId: 'cat_2', vendor: 'Hearth & Thistle', item: 'Late-night wood-fired pizza', estimate: 480, cost: 480, status: 'booked', notes: '' },
+      { id: 'e4', categoryId: 'cat_3', vendor: 'Golden Hour Photo Co.', item: 'Full-day coverage and album', estimate: 2800, cost: 2650, status: 'booked', notes: 'Second shooter included.' },
+      { id: 'e5', categoryId: 'cat_4', vendor: 'Northlight Films', item: 'Four-minute highlight film', estimate: 1450, cost: null, status: 'quoted', notes: 'Waiting on the final quote.' },
+      { id: 'e6', categoryId: 'cat_5', vendor: 'Atelier Rue', item: 'Silk gown', estimate: 1550, cost: 1550, status: 'booked', notes: '' },
+      { id: 'e7', categoryId: 'cat_5', vendor: 'Atelier Rue', item: 'Alterations and steaming', estimate: 280, cost: null, status: 'quoted', notes: '' },
+      { id: 'e8', categoryId: 'cat_5', vendor: 'March & Co.', item: 'Linen suit and shoes', estimate: 420, cost: 420, status: 'booked', notes: '' },
+      { id: 'e9', categoryId: 'cat_6', vendor: 'Stems & Stories', item: 'Bouquets, buttonholes and the arch', estimate: 1400, cost: null, status: 'quoted', notes: 'Likes ranunculus and olive branches.' },
+      { id: 'e10', categoryId: 'cat_6', vendor: 'Stems & Stories', item: 'Runner garlands for eight tables', estimate: 380, cost: null, status: 'idea', notes: '' },
+      { id: 'e11', categoryId: 'cat_7', vendor: 'The Sunday Set', item: 'Four-piece band, three sets', estimate: 1250, cost: 1250, status: 'booked', notes: '' },
+      { id: 'e12', categoryId: 'cat_7', vendor: 'Cedar Strings', item: 'Ceremony trio', estimate: 220, cost: null, status: 'quoted', notes: '' },
+      { id: 'e13', categoryId: 'cat_8', vendor: 'Paper Finch Studio', item: 'Invitations and save-the-dates', estimate: 420, cost: 420, status: 'booked', notes: '' },
+      { id: 'e14', categoryId: 'cat_8', vendor: 'Paper Finch Studio', item: 'Menus and place cards', estimate: 120, cost: null, status: 'quoted', notes: '' },
+      { id: 'e15', categoryId: 'cat_9', vendor: 'Ferro & Flint', item: 'Two gold bands', estimate: 1300, cost: 1300, status: 'booked', notes: 'Engraving included.' },
+      { id: 'e16', categoryId: 'cat_10', vendor: 'Sugar & Sage Bakehouse', item: 'Three-tier cake, two flavours', estimate: 460, cost: null, status: 'quoted', notes: '' },
+      { id: 'e17', categoryId: 'cat_11', vendor: 'Vintage Rides', item: 'Two cars for the day', estimate: 480, cost: null, status: 'quoted', notes: '' },
+      { id: 'e18', categoryId: 'cat_11', vendor: 'Valley Shuttle', item: 'Guest shuttle from the inn', estimate: 200, cost: null, status: 'idea', notes: '' },
+      { id: 'e19', categoryId: 'cat_12', vendor: 'The Little Details', item: 'Signage and welcome table', estimate: 380, cost: null, status: 'idea', notes: '' },
+      { id: 'e20', categoryId: 'cat_12', vendor: 'Marigold Mercantile', item: 'Favours for 120', estimate: 300, cost: null, status: 'quoted', notes: '' }
+    ];
+
+    const pay = (id, expenseId, label, amount, dueOffset, paidOffset) => ({
+      id,
+      expenseId,
+      label,
+      amount,
+      due: shift(today, dueOffset),
+      paidOn: paidOffset === null ? null : shift(today, paidOffset)
+    });
+
+    const payments = [
+      pay('pm1', 'e1', 'Deposit', 2040, -190, -190),
+      pay('pm2', 'e1', 'Second instalment', 2040, -6, null),
+      pay('pm3', 'e1', 'Final balance', 2720, 210, null),
+      pay('pm4', 'e2', 'Deposit', 1550, -150, -150),
+      pay('pm5', 'e2', 'Balance', 4650, 150, null),
+      pay('pm6', 'e3', 'Paid in full', 480, 200, null),
+      pay('pm7', 'e4', 'Retainer', 795, -120, -120),
+      pay('pm8', 'e4', 'Final balance', 1855, 170, null),
+      pay('pm9', 'e6', 'Deposit', 775, -90, -90),
+      pay('pm10', 'e6', 'Balance on collection', 775, 55, null),
+      pay('pm11', 'e8', 'Paid in full', 420, -30, -30),
+      pay('pm12', 'e11', 'Deposit', 375, -60, -60),
+      pay('pm13', 'e11', 'Balance', 875, 21, null),
+      pay('pm14', 'e13', 'Paid in full', 420, -45, -45),
+      pay('pm15', 'e15', 'Deposit', 650, -80, -80),
+      pay('pm16', 'e15', 'On collection', 650, 95, null),
+      pay('pm17', 'e5', 'Deposit', 435, 12, null),
+      pay('pm18', 'e5', 'Balance', 1015, 160, null),
+      pay('pm19', 'e9', 'Deposit', 534, 9, null),
+      pay('pm20', 'e9', 'Balance', 1246, 120, null),
+      pay('pm21', 'e16', 'Paid in full', 460, 36, null),
+      pay('pm22', 'e17', 'Deposit', 204, 140, null),
+      pay('pm23', 'e17', 'Balance', 476, 220, null),
+      pay('pm24', 'e20', 'Favours and signage', 680, 180, null),
+      pay('pm25', 'e14', 'Balance', 120, 45, null)
+    ];
+
+    const guests = [];
+    const add = (name, household, side, group, rsvp, opts) => {
+      const o = opts || {};
+      guests.push({
+        id: 'sg' + (guests.length + 1),
+        name,
+        household,
+        side,
+        group,
+        rsvp,
+        plusOne: !!o.plus,
+        plusOneName: o.plusName || '',
+        meal: o.meal || '',
+        table: o.table || '',
+        email: o.email || '',
+        notes: o.notes || ''
+      });
+    };
+
+    /* Maya's family */
+    add('Priya Iyer', 'Iyer family', 'p1', 'Family', 'yes', { meal: 'Chicken', table: '1' });
+    add('Rohan Iyer', 'Iyer family', 'p1', 'Family', 'yes', { meal: 'Fish', table: '1' });
+    add('Anika Iyer', 'Iyer family', 'p1', 'Family', 'yes', { meal: 'Vegetarian', table: '1', plus: true, plusName: 'Dev Malhotra' });
+    add('Lakshmi Iyer', 'Iyer family', 'p1', 'Family', 'yes', { meal: 'Vegetarian', table: '1' });
+    add('Arjun Iyer', 'Iyer family', 'p1', 'Family', 'no');
+    add('Meera Iyer', 'Iyer family', 'p1', 'Family', 'pending');
+    add('Kabir Iyer', 'Iyer family', 'p1', 'Family', 'pending');
+
+    /* Maya's friends */
+    add('Ava Bennett', 'The Bennetts', 'p1', 'Friends', 'yes', { meal: 'Chicken', table: '2', plus: true, plusName: 'Noah Bennett' });
+    add('Chloe Bennett', 'The Bennetts', 'p1', 'Friends', 'yes', { meal: 'Vegetarian', table: '2' });
+    add('Dot Doyle', 'The Bennetts', 'p1', 'Friends', 'yes', { meal: 'Kids', table: '2', notes: 'Turning six in June.' });
+    add('Marcus Doyle', 'Doyle house', 'p1', 'Friends', 'pending');
+    add('Sofia Ramos', 'Doyle house', 'p1', 'Friends', 'yes', { meal: 'Chicken', table: '3' });
+    add('Tomas Ramos', 'Doyle house', 'p1', 'Friends', 'pending');
+    add('Ines Costa', 'Costa flat', 'p1', 'Friends', 'no');
+    add('Rafael Costa', 'Costa flat', 'p1', 'Friends', 'pending');
+    add('Nadia Haddad', 'Haddad & Co', 'p1', 'Friends', 'yes', { meal: 'Fish', table: '4', plus: true, plusName: 'Yusuf Haddad' });
+    add('Layla Haddad', 'Haddad & Co', 'p1', 'Friends', 'yes', { meal: 'Vegetarian', table: '4' });
+
+    /* Maya's work */
+    add('Grace Okafor', 'Studio North', 'p1', 'Work', 'yes', { meal: 'Chicken', table: '5' });
+    add('Daniel Okafor', 'Studio North', 'p1', 'Work', 'yes', { meal: 'Fish', table: '5', plus: true, plusName: 'Ada Okafor' });
+    add('Priyanka Rao', 'Studio North', 'p1', 'Work', 'pending');
+    add('Ben Whitfield', 'Studio North', 'p1', 'Work', 'yes', { meal: 'Chicken', table: '6' });
+    add('Jun Park', 'Studio North', 'p1', 'Work', 'pending');
+    add('Harriet Lowe', 'Studio North', 'p1', 'Work', 'no');
+
+    /* Maya's college friends */
+    add('Ellie Marsh', 'Marsh crew', 'p1', 'College', 'yes', { meal: 'Vegetarian', table: '6' });
+    add('Jonno Marsh', 'Marsh crew', 'p1', 'College', 'yes', { meal: 'Chicken', table: '6' });
+    add('Samira Aziz', 'Marsh crew', 'p1', 'College', 'pending');
+    add('Theo Blume', 'Marsh crew', 'p1', 'College', 'yes', { meal: 'Fish' });
+
+    /* Sam's family */
+    add('Eileen Hart', 'Hart family', 'p2', 'Family', 'yes', { meal: 'Chicken', table: '7' });
+    add('Peter Hart', 'Hart family', 'p2', 'Family', 'yes', { meal: 'Fish', table: '7' });
+    add('Rosie Hart', 'Hart family', 'p2', 'Family', 'yes', { meal: 'Vegetarian', table: '7', plus: true, plusName: 'Jamie Fox' });
+    add('Colin Hart', 'Hart family', 'p2', 'Family', 'no');
+    add('Margaret Hart', 'Hart family', 'p2', 'Family', 'yes', { meal: 'Vegetarian', table: '7' });
+    add('Edith Hart', 'Hart family', 'p2', 'Family', 'pending');
+    add('Owen Hart', 'Hart family', 'p2', 'Family', 'pending');
+    add('Bethan Price', 'Price household', 'p2', 'Family', 'yes', { meal: 'Chicken', table: '8' });
+    add('Gareth Price', 'Price household', 'p2', 'Family', 'yes', { meal: 'Chicken', table: '8' });
+    add('Nia Price', 'Price household', 'p2', 'Family', 'pending');
+
+    /* Sam's friends */
+    add('Hannah Kim', 'Kim & Lee', 'p2', 'Friends', 'yes', { meal: 'Fish', table: '8' });
+    add('Jae Lee', 'Kim & Lee', 'p2', 'Friends', 'yes', { meal: 'Chicken', table: '8' });
+    add('Ruth Adeyemi', 'Kim & Lee', 'p2', 'Friends', 'yes', { meal: 'Chicken', table: '9', plus: true, plusName: 'Tunde Adeyemi' });
+    add('Femi Adeyemi', 'Adeyemi house', 'p2', 'Friends', 'pending');
+    add('Clara Nowak', 'Adeyemi house', 'p2', 'Friends', 'yes', { meal: 'Vegetarian', table: '9' });
+    add('Piotr Nowak', 'Nowak flat', 'p2', 'Friends', 'yes', { meal: 'Chicken', table: '9' });
+    add('Elsa Nowak', 'Nowak flat', 'p2', 'Friends', 'pending');
+    add('Mina Farouk', 'Nowak flat', 'p2', 'Friends', 'yes', { meal: 'Fish' });
+    add('Yusuf Farouk', 'Farouk house', 'p2', 'Friends', 'no');
+    add('Amara Farouk', 'Farouk house', 'p2', 'Friends', 'pending');
+
+    /* Sam's work */
+    add('Ruth Chen', 'Bright Lane', 'p2', 'Work', 'yes', { meal: 'Vegetarian', table: '10' });
+    add('Wei Chen', 'Bright Lane', 'p2', 'Work', 'yes', { meal: 'Chicken', table: '10', plus: true, plusName: 'Lily Chen' });
+    add('Oliver Grant', 'Bright Lane', 'p2', 'Work', 'pending');
+    add('Sasha Petrov', 'Bright Lane', 'p2', 'Work', 'yes', { meal: 'Fish', table: '11' });
+    add('Ingrid Petrov', 'Petrov & Sons', 'p2', 'Work', 'pending');
+    add('Kwame Mensah', 'Petrov & Sons', 'p2', 'Work', 'yes', { meal: 'Chicken' });
+    add('Ama Mensah', 'Petrov & Sons', 'p2', 'Work', 'pending');
+
+    /* Sam's college friends */
+    add('Beatrice Quinn', 'Quinn table', 'p2', 'College', 'yes', { meal: 'Chicken', table: '11' });
+    add('Felix Quinn', 'Quinn table', 'p2', 'College', 'yes', { meal: 'Fish', table: '12' });
+    add('Hana Sato', 'Quinn table', 'p2', 'College', 'pending');
+    add('Lucas Moreau', 'Quinn table', 'p2', 'College', 'yes', { meal: 'Vegetarian', table: '12' });
+    add('Marie Moreau', 'Moreau studio', 'p2', 'College', 'pending');
+    add('Etienne Moreau', 'Moreau studio', 'p2', 'College', 'no');
+    add('Zara Ahmed', 'Moreau studio', 'p2', 'College', 'yes', { meal: 'Chicken', table: '12' });
+
+    /* friends of both */
+    add('Robin Ellis', 'Ellis & Wren', 'both', 'Friends', 'yes', { meal: 'Vegetarian', table: '2' });
+    add('Kit Wren', 'Ellis & Wren', 'both', 'Friends', 'yes', { meal: 'Chicken', table: '2', plus: true, plusName: 'Sam Wren' });
+    add('Noor Wren', 'Ellis & Wren', 'both', 'Friends', 'pending');
+
+    /* Checklist: the early windows are mostly behind them (16 of 40 done). */
+    const doneTitles = [
+      'Agree the guest count and the budget', 'Choose a season and shortlist dates', 'Book the venue',
+      'Ask your wedding party', 'Start a shared planning folder',
+      'Book the photographer', 'Book catering and plan a tasting', 'Choose your celebrant or officiant',
+      'Send save-the-dates', 'Book the band or DJ',
+      'Order the dress and the suit', 'Send the invitations', 'Book the florist', 'Choose the cake',
+      'Order the rings', 'Finalise the menu'
+    ];
+
+    const libraryRow = [
+      ['Agree the guest count and the budget', '12+'], ['Choose a season and shortlist dates', '12+'],
+      ['Book the venue', '12+'], ['Ask your wedding party', '12+'], ['Start a shared planning folder', '12+'],
+      ['Book the photographer', '9-12'], ['Book catering and plan a tasting', '9-12'],
+      ['Choose your celebrant or officiant', '9-12'], ['Send save-the-dates', '9-12'],
+      ['Book the band or DJ', '9-12'], ['Reserve hotel rooms for guests', '9-12'],
+      ['Order the dress and the suit', '6-9'], ['Book hair and makeup trials', '6-9'], ['Send the invitations', '6-9'],
+      ['Plan the ceremony order', '6-9'], ['Book the florist', '6-9'], ['Choose the cake', '6-9'],
+      ['Arrange wedding insurance', '6-9'],
+      ['Collect RSVPs and chase the quiet ones', '3-6'], ['Order the rings', '3-6'], ['Book the honeymoon', '3-6'],
+      ['Book the marriage licence appointment', '3-6'], ['Finalise the menu', '3-6'],
+      ['Book transport for the day', '3-6'], ['Buy gifts for the wedding party', '3-6'],
+      ['Confirm final numbers with the caterer', '1-3'], ['Write your vows', '1-3'], ['Make the seating plan', '1-3'],
+      ['Pay the final vendor balances', '1-3'], ['Confirm timings with every vendor', '1-3'], ['Break in your shoes', '1-3'],
+      ['Print menus and place cards', 'month'], ['Pack the wedding-day box', 'month'],
+      ['Confirm the honeymoon booking', 'month'], ['Haircut and final fitting', 'month'],
+      ['Send the schedule to your wedding party', 'month'],
+      ['Pack for the wedding night', 'week'], ['Charge cameras and phones', 'week'],
+      ['Hand over the day-of contact list', 'week'], ['Take a breath together', 'week']
+    ];
+
+    const tasks = libraryRow.map(([title, win], i) => ({
+      id: 'task_' + (i + 1),
+      title,
+      window: win,
+      done: doneTitles.indexOf(title) !== -1,
+      custom: false,
+      due: null
+    }));
+
+    return {
+      settings: {
+        colorway: 'eucalyptus',
+        night: false,
+        currency: '$',
+        partner1: 'Maya',
+        partner2: 'Sam',
+        weddingDate,
+        totalBudget: 28000,
+        guestTarget: 120
+      },
+      categories,
+      expenses,
+      payments,
+      guests,
+      tasks
+    };
+  }
+
+  function todayText() {
+    return iso(new Date());
+  }
+
+  const api = { build, sample: () => build(todayText()) };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) global.WEDDING_SAMPLE = api.sample;
+})(typeof window !== 'undefined' ? window : null);
+
+</script>
+<script>
+/* The Calm Wedding Planner — screens. All money and date rules come from logic.js. */
+(function () {
+  'use strict';
+
+  const L = window.WeddingLogic;
+  /* Budget edition (Wedding Budget Tracker): same data model, no guests or checklist screens. */
+  const BUDGET = window.APP_EDITION === 'budget';
+  const {
+    h, icon, money, fmtDate, todayISO, formModal, confirmDialog, toast, createStore, createApp,
+    themeCard, backupCard, backupReminder, donutChart, progress, download, pickFile, pct, sum
+  } = Kit;
+
+  const COLORWAYS = [
+    { id: 'eucalyptus', label: 'Eucalyptus', preview: '#5f8270' },
+    { id: 'blush', label: 'Blush', preview: '#c27f86' },
+    { id: 'champagne', label: 'Champagne', preview: '#a88a55' },
+    { id: 'dustyblue', label: 'Dusty blue', preview: '#6f8aa6' },
+    { id: 'terracotta', label: 'Terracotta', preview: '#b0674a' }
+  ];
+
+  const store = createStore({ key: BUDGET ? 'wedding-budget-v1' : 'wedding-v1', version: 1, defaults: L.defaultState, migrate: (s) => s });
+
+  let APP = null;
+  const ui = { budgetFilter: 'all', guestQuery: '', guestRsvp: 'all' };
+
+  window.__loadSample = function () {
+    const current = store.get().settings || {};
+    const sample = window.WEDDING_SAMPLE();
+    if (BUDGET) { sample.guests = []; sample.tasks = []; }
+    store.replace(Object.assign({}, sample, {
+      settings: Object.assign({}, sample.settings, {
+        colorway: current.colorway || sample.settings.colorway,
+        night: !!current.night
+      })
+    }));
+  };
+
+  /* ---------------- formatting ---------------- */
+  const settings = () => store.get().settings || L.defaultSettings();
+
+  function moneyOf(v) {
+    const n = Number(v);
+    const value = Number.isFinite(n) ? n : 0;
+    return money(value, { cents: Math.abs(value % 1) > 0.004 });
+  }
+  const money0 = (v) => money(Number(v) || 0, { cents: false });
+  const dateShort = (iso) => (iso ? fmtDate(iso, { month: 'short', day: 'numeric' }) : '');
+  const dateLong = (iso) => (iso ? fmtDate(iso, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '');
+  const dateMedium = (iso) => (iso ? fmtDate(iso, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
+  const dash = '—';
+
+  function coupleNames(s) {
+    const a = String((s && s.partner1) || '').trim();
+    const b = String((s && s.partner2) || '').trim();
+    if (a && b) return a + ' & ' + b;
+    return a || b || '';
+  }
+  function partnerName(s, id) {
+    if (id === 'p1') return String((s && s.partner1) || '').trim() || 'Partner 1';
+    if (id === 'p2') return String((s && s.partner2) || '').trim() || 'Partner 2';
+    return 'Both of us';
+  }
+  function sideLabel(state, side) {
+    const s = state.settings || {};
+    if (side === 'p1' || side === 'p2') return partnerName(s, side) + "'s side";
+    return 'Both sides';
+  }
+  function rsvpLabel(rsvp) {
+    if (rsvp === 'yes') return 'Coming';
+    if (rsvp === 'no') return 'Can not come';
+    return 'Waiting';
+  }
+  const rsvpClass = (rsvp) => (rsvp === 'yes' ? 'good' : rsvp === 'no' ? 'off' : 'warn');
+  const payClass = (status) => (status === 'overdue' ? 'bad' : status === 'soon' ? 'warn' : status === 'paid' ? 'good' : '');
+  const expClass = (status) => (status === 'booked' ? 'accent' : '');
+
+  function dueText(p) {
+    if (p.status === 'paid') return p.paidOn ? 'paid ' + dateShort(p.paidOn) : 'paid';
+    if (p.days === null || p.days === undefined) return 'no date set';
+    if (p.days < 0) { const n = Math.abs(p.days); return n + (n === 1 ? ' day ago' : ' days ago'); }
+    if (p.days === 0) return 'due today';
+    return 'in ' + p.days + (p.days === 1 ? ' day' : ' days');
+  }
+
+  function overdueCount(state, today) {
+    return L.upcomingPayments(state, today).filter((p) => p.status === 'overdue').length;
+  }
+
+  /* ---------------- shared bits ---------------- */
+  function field(label, control, hint) {
+    return h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), control, hint ? h('span', { class: 'hint' }, hint) : null);
+  }
+  function setSetting(key, value) {
+    store.update((s) => { s.settings = Object.assign({}, s.settings, { [key]: value }); });
+  }
+
+  /* ---------------- modals ---------------- */
+  async function openWeddingModal() {
+    const s = settings();
+    const v = await formModal({
+      title: 'Your wedding',
+      submitLabel: 'Save',
+      fields: [
+        { name: 'partner1', label: 'First name', value: s.partner1 || '', half: true, placeholder: 'Maya' },
+        { name: 'partner2', label: 'Second name', value: s.partner2 || '', half: true, placeholder: 'Sam' },
+        { name: 'weddingDate', label: 'Wedding date', type: 'date', value: s.weddingDate || '' },
+        { name: 'totalBudget', label: 'Total budget', type: 'money', value: s.totalBudget || '', half: true, min: 0 },
+        BUDGET ? null : { name: 'guestTarget', label: 'Guest target', type: 'number', value: s.guestTarget || '', half: true, min: 0 },
+        { name: 'currency', label: 'Currency symbol', value: s.currency || '$', hint: 'For example $, € or £. Everything follows this symbol.' }
+      ].filter(Boolean)
+    });
+    if (!v) return;
+    store.update((st) => {
+      st.settings = Object.assign({}, st.settings, {
+        partner1: String(v.partner1 || '').trim(),
+        partner2: String(v.partner2 || '').trim(),
+        weddingDate: String(v.weddingDate || ''),
+        totalBudget: Math.max(0, Number(v.totalBudget) || 0),
+        guestTarget: BUDGET ? (st.settings.guestTarget || 0) : Math.max(0, Math.round(Number(v.guestTarget) || 0)),
+        currency: String(v.currency || '$').slice(0, 3) || '$'
+      });
+    });
+    toast('Saved');
+  }
+
+  async function expenseModal(expense) {
+    const state = store.get();
+    if (!state.categories.length) { toast('Add a category first'); return; }
+    const e = expense || {};
+    const cats = state.categories.map((c) => ({ value: c.id, label: c.name }));
+    const chosenCategory = cats.some((c) => c.value === e.categoryId) ? e.categoryId : cats[0].value;
+    const v = await formModal({
+      title: expense ? 'Edit expense' : 'Add an expense',
+      submitLabel: expense ? 'Save changes' : 'Add expense',
+      onDelete: expense ? async () => {
+        const ok = await confirmDialog('Delete ' + (expense.vendor || 'this expense') + '? Its payments are deleted with it.', 'Delete', true);
+        if (!ok) return;
+        let removed = 0;
+        store.update((s) => { removed = L.deleteExpense(s, expense.id).removedPayments; });
+        toast(removed ? 'Expense and ' + removed + (removed === 1 ? ' payment' : ' payments') + ' deleted' : 'Expense deleted');
+      } : null,
+      fields: [
+        { name: 'vendor', label: 'Vendor', value: e.vendor || '', required: true, half: true, placeholder: 'Willow Creek Barn' },
+        { name: 'item', label: 'What it covers', value: e.item || '', half: true, placeholder: 'Barn and ceremony lawn' },
+        { name: 'categoryId', label: 'Category', type: 'select', value: chosenCategory, options: cats },
+        { name: 'estimate', label: 'Estimate', type: 'money', value: e.estimate == null ? '' : e.estimate, half: true, min: 0 },
+        { name: 'cost', label: 'Agreed cost', type: 'money', value: e.cost == null ? '' : e.cost, half: true, min: 0, hint: 'Leave empty until the price is fixed.' },
+        { name: 'status', label: 'Status', type: 'select', value: e.status || 'quoted', options: L.EXPENSE_STATUSES.map((id) => ({ value: id, label: L.EXPENSE_STATUS_LABEL[id] })) },
+        { name: 'notes', label: 'Notes', type: 'textarea', value: e.notes || '' }
+      ]
+    });
+    if (!v) return;
+    if ((v.estimate != null && v.estimate < 0) || (v.cost != null && v.cost < 0)) { toast('Amounts cannot be negative, so nothing was saved'); return; }
+    const payload = {
+      vendor: String(v.vendor || '').trim() || String(v.item || '').trim() || 'Unnamed vendor',
+      item: String(v.item || '').trim(),
+      categoryId: v.categoryId,
+      estimate: v.estimate == null ? null : Number(v.estimate),
+      cost: v.cost == null ? null : Number(v.cost),
+      status: v.status,
+      notes: String(v.notes || '').trim()
+    };
+    if (expense) {
+      store.update((s) => { s.expenses = s.expenses.map((x) => (x.id === expense.id ? Object.assign({}, x, payload) : x)); });
+      toast(noCostWarning(payload) || 'Expense updated');
+    } else {
+      store.update((s) => { s.expenses.push(Object.assign({ id: L.uid('e') }, payload)); });
+      toast(noCostWarning(payload) || 'Expense added');
+    }
+  }
+
+  function noCostWarning(payload) {
+    return payload.status === 'booked' && payload.cost == null
+      ? 'Saved. Booked with no agreed cost counts as nothing committed yet, so add the cost.'
+      : '';
+  }
+
+  async function paymentModal(payment) {
+    const state = store.get();
+    if (!state.expenses.length) {
+      toast('Add an expense first, then you can schedule its payments');
+      expenseModal(null);
+      return;
+    }
+    const p = payment || {};
+    const options = state.expenses.map((e) => ({ value: e.id, label: L.expenseLabel(e).slice(0, 70) }));
+    const chosen = options.some((o) => o.value === p.expenseId) ? p.expenseId : options[0].value;
+    const v = await formModal({
+      title: payment ? 'Edit payment' : 'Add a payment',
+      submitLabel: payment ? 'Save changes' : 'Add payment',
+      fields: [
+        { name: 'expenseId', label: 'For', type: 'select', value: chosen, options },
+        { name: 'label', label: 'What is this payment?', value: p.label || '', half: true, placeholder: 'Deposit' },
+        { name: 'amount', label: 'Amount', type: 'money', value: p.amount == null ? '' : p.amount, half: true, required: true, min: 0 },
+        { name: 'due', label: 'Due date', type: 'date', value: p.due || todayISO() },
+        { name: 'paid', label: 'Already paid', type: 'checkbox', value: !!p.paidOn, hint: 'Tick if the money has already gone out. You can mark it later from the payments list.' }
+      ]
+    });
+    if (!v) return;
+    if (v.amount != null && v.amount < 0) { toast('Amounts cannot be negative, so nothing was saved'); return; }
+    const payload = {
+      expenseId: v.expenseId,
+      label: String(v.label || '').trim() || 'Payment',
+      amount: Number(v.amount) || 0,
+      due: String(v.due || ''),
+      paidOn: v.paid ? (p.paidOn || todayISO()) : null
+    };
+    if (payment) {
+      store.update((s) => { s.payments = s.payments.map((x) => (x.id === payment.id ? Object.assign({}, x, payload) : x)); });
+      toast('Payment updated');
+    } else {
+      store.update((s) => { s.payments.push(Object.assign({ id: L.uid('pm') }, payload)); });
+      toast('Payment added');
+    }
+  }
+
+  function markPaid(p) {
+    store.update((s) => { const row = s.payments.find((x) => x.id === p.id); if (row) row.paidOn = todayISO(); });
+    toast('Marked as paid');
+  }
+  function undoPaid(p) {
+    store.update((s) => { const row = s.payments.find((x) => x.id === p.id); if (row) row.paidOn = null; });
+    toast('Payment re-opened');
+  }
+  async function deletePayment(p) {
+    const ok = await confirmDialog('Delete this payment of ' + moneyOf(p.amount) + '?', 'Delete', true);
+    if (!ok) return;
+    store.update((s) => { s.payments = s.payments.filter((x) => x.id !== p.id); });
+    toast('Payment deleted');
+  }
+
+  async function guestModal(guest) {
+    const state = store.get();
+    const g = guest || {};
+    const s = state.settings;
+    const groups = [];
+    for (const name of state.guests.map((x) => (x.group || '').trim()).filter(Boolean)) if (groups.indexOf(name) === -1) groups.push(name);
+    const v = await formModal({
+      title: guest ? 'Edit guest' : 'Add a guest',
+      submitLabel: guest ? 'Save changes' : 'Add guest',
+      onDelete: guest ? async () => {
+        const ok = await confirmDialog('Remove ' + (guest.name || 'this guest') + ' from the list?', 'Remove', true);
+        if (!ok) return;
+        store.update((st) => { st.guests = st.guests.filter((x) => x.id !== guest.id); });
+        toast('Guest removed');
+      } : null,
+      fields: [
+        { name: 'name', label: 'Name', value: g.name || '', required: true, half: true, placeholder: 'Ava Bennett' },
+        { name: 'household', label: 'Household or invitation', value: g.household || '', half: true, placeholder: 'The Bennetts' },
+        { name: 'side', label: 'Whose guest', type: 'select', value: g.side || 'both', half: true, options: [
+          { value: 'p1', label: partnerName(s, 'p1') }, { value: 'p2', label: partnerName(s, 'p2') }, { value: 'both', label: 'Both of us' }
+        ] },
+        { name: 'group', label: 'Group', value: g.group || '', half: true, placeholder: groups[0] || 'Family' },
+        { name: 'rsvp', label: 'RSVP', type: 'select', value: g.rsvp || 'pending', half: true, options: [
+          { value: 'pending', label: 'Waiting' }, { value: 'yes', label: 'Coming' }, { value: 'no', label: 'Can not come' }
+        ] },
+        { name: 'meal', label: 'Meal', type: 'select', value: g.meal || '', half: true, options: [{ value: '', label: 'Not chosen' }].concat(L.MEALS.map((m) => ({ value: m, label: m }))) },
+        { name: 'plusOne', label: 'Bringing a plus-one', type: 'checkbox', value: !!g.plusOne },
+        { name: 'plusOneName', label: 'Plus-one name', value: g.plusOneName || '', half: true },
+        { name: 'table', label: 'Table', value: g.table || '', half: true },
+        { name: 'email', label: 'Email', value: g.email || '', half: true },
+        { name: 'notes', label: 'Notes', type: 'textarea', value: g.notes || '' }
+      ]
+    });
+    if (!v) return;
+    const payload = {
+      name: String(v.name || '').trim(),
+      household: String(v.household || '').trim(),
+      side: v.side,
+      group: String(v.group || '').trim(),
+      rsvp: v.rsvp,
+      plusOne: !!v.plusOne,
+      plusOneName: v.plusOne ? String(v.plusOneName || '').trim() : '',
+      meal: String(v.meal || ''),
+      table: String(v.table || '').trim(),
+      email: String(v.email || '').trim(),
+      notes: String(v.notes || '').trim()
+    };
+    if (!payload.name) return;
+    if (guest) {
+      store.update((s2) => { s2.guests = s2.guests.map((x) => (x.id === guest.id ? Object.assign({}, x, payload) : x)); });
+      toast('Guest updated');
+    } else {
+      store.update((s2) => { s2.guests.push(Object.assign({ id: L.uid('g') }, payload)); });
+      toast('Guest added');
+    }
+  }
+
+  async function bulkAddGuests() {
+    const v = await formModal({
+      title: 'Add guests in bulk',
+      submitLabel: 'Add guests',
+      fields: [{
+        name: 'lines', label: 'One guest per line', type: 'textarea', required: true,
+        hint: '“Ava Bennett” or “Ava Bennett, The Bennetts”. Everything else can be filled in later.'
+      }]
+    });
+    if (!v) return;
+    const rows = L.parseGuestLines(v.lines).map((row) => L.newGuest({ name: row.name, household: row.household }));
+    if (!rows.length) { toast('No names found in that text'); return; }
+    addGuests(rows);
+  }
+
+  /* Adds guests, skipping exact duplicates (same name and household) so a repeated import never doubles the list. */
+  function addGuests(rows) {
+    const { add, skipped } = L.dedupeGuests(store.get().guests, rows);
+    if (!add.length) { toast(skipped === 1 ? 'That guest is already on your list' : 'Everyone in there is already on your list'); return; }
+    store.update((s) => { s.guests = s.guests.concat(add); });
+    toast('Added ' + add.length + (add.length === 1 ? ' guest' : ' guests') + (skipped ? ' (' + skipped + ' already on your list)' : ''));
+  }
+
+  function exportGuests() {
+    const list = store.get().guests;
+    if (!list.length) { toast('Nothing to export yet'); return; }
+    download('wedding-guest-list.csv', L.guestsToCSV(L.sortGuests(list), settings()), 'text/csv');
+    toast('Guest list downloaded');
+  }
+  async function importGuests() {
+    const file = await pickFile('.csv,text/csv');
+    if (!file) return;
+    const rows = L.guestsFromCSV(file.text, settings());
+    if (!rows.length) { toast('No guest names found in that file'); return; }
+    addGuests(rows);
+  }
+
+  async function taskModal() {
+    const v = await formModal({
+      title: 'Add a task',
+      submitLabel: 'Add task',
+      fields: [
+        { name: 'title', label: 'Task', value: '', required: true, placeholder: 'Collect the dress' },
+        { name: 'window', label: 'When', type: 'select', value: '3-6', options: L.WINDOWS.map((w) => ({ value: w.id, label: w.label })) },
+        { name: 'due', label: 'Or an exact date', type: 'date', value: '', hint: 'Leave empty to use the date that belongs to the window.' }
+      ]
+    });
+    if (!v) return;
+    store.update((s) => {
+      s.tasks.push({ id: L.uid('t'), title: String(v.title || '').trim(), window: v.window || '3-6', done: false, custom: true, due: v.due || null });
+    });
+    toast('Task added');
+  }
+  function toggleTask(task) {
+    store.update((s) => { const row = s.tasks.find((x) => x.id === task.id); if (row) row.done = !row.done; });
+  }
+  async function deleteTask(task) {
+    const ok = await confirmDialog('Remove “' + task.title + '” from your checklist?', 'Remove', true);
+    if (!ok) return;
+    store.update((s) => { s.tasks = s.tasks.filter((x) => x.id !== task.id); });
+    toast('Task removed');
+  }
+
+  async function categoryModal(category) {
+    const state = store.get();
+    const c = category || {};
+    const v = await formModal({
+      title: category ? 'Edit category' : 'Add a category',
+      submitLabel: category ? 'Save changes' : 'Add category',
+      onDelete: category ? async () => {
+        if (L.categoryHasExpenses(state, category.id)) {
+          toast('Move or delete this category’s expenses first');
+          return;
+        }
+        const ok = await confirmDialog('Delete the “' + category.name + '” category?', 'Delete', true);
+        if (!ok) return;
+        store.update((s) => { L.deleteCategory(s, category.id); });
+        toast('Category deleted');
+      } : null,
+      fields: [
+        { name: 'name', label: 'Name', value: c.name || '', required: true, placeholder: 'Late-night snacks' },
+        { name: 'planned', label: 'Planned amount', type: 'money', value: c.planned || '', min: 0, hint: 'What you hope to spend here.' }
+      ]
+    });
+    if (!v) return;
+    if (!String(v.name || '').trim()) { toast('Give the category a name'); return; }
+    if (v.planned != null && v.planned < 0) { toast('Amounts cannot be negative, so nothing was saved'); return; }
+    if (category) {
+      store.update((s) => { s.categories = s.categories.map((x) => (x.id === category.id ? Object.assign({}, x, { name: String(v.name || '').trim() || x.name, planned: Number(v.planned) || 0 }) : x)); });
+      toast('Category updated');
+    } else {
+      store.update((s) => { s.categories.push({ id: L.uid('cat'), name: String(v.name || '').trim(), planned: Number(v.planned) || 0 }); });
+      toast('Category added');
+    }
+  }
+
+  /* ---------------- home ---------------- */
+  function heroBlock(state, cd) {
+    const s = state.settings || {};
+    const names = coupleNames(s);
+    const head = h('div', { class: 'hero-top' },
+      h('span', { class: 'eyebrow' }, names || 'Your wedding'),
+      L.isISO(s.weddingDate) ? h('span', { class: 'pill accent' }, dateMedium(s.weddingDate)) : null
+    );
+
+    if (cd.kind === 'none') {
+      return h('section', { class: 'card hero' }, head,
+        h('div', { class: 'hero-prompt' },
+          h('h2', null, 'Let us start with the date'),
+          h('p', { class: 'muted' }, BUDGET ? 'Add your wedding date and your budget. The countdown and every payment date line up around it.' : 'Add your wedding date and the countdown, every payment and the whole checklist arrange themselves around it.'),
+          h('button', { class: 'btn primary', onclick: openWeddingModal }, 'Set the date')
+        ));
+    }
+
+    const big = cd.kind === 'today' ? 'It\u2019s today!' : cd.kind === 'past' ? 'Married' : String(cd.days);
+    const unit = cd.kind === 'today' ? 'congratulations, you two' : cd.kind === 'past'
+      ? cd.days + (cd.days === 1 ? ' day ago' : ' days ago')
+      : (cd.days === 1 ? 'day to go' : 'days to go');
+
+    const gc = L.guestCounts(state.guests);
+    const prog = L.checklistProgress(state);
+    const nextPay = BUDGET ? L.upcomingPayments(state, todayISO(), 1)[0] : null;
+    const booked = BUDGET ? (state.expenses || []).filter((e) => e && e.status === 'booked').length : 0;
+    const facts = BUDGET
+      ? [
+        h('div', { class: 'hero-fact' },
+          h('span', { class: 'eyebrow' }, 'Booked'),
+          h('b', null, booked ? booked + (booked === 1 ? ' vendor' : ' vendors') : 'No vendors yet')
+        ),
+        h('div', { class: 'hero-fact' },
+          h('span', { class: 'eyebrow' }, 'Next payment'),
+          h('b', null, nextPay ? moneyOf(nextPay.amount) + ' · ' + (nextPay.status === 'overdue' ? 'overdue' : nextPay.due ? dateShort(nextPay.due) : dueText(nextPay)) : 'Nothing due')
+        )
+      ]
+      : [
+        h('div', { class: 'hero-fact' },
+          h('span', { class: 'eyebrow' }, 'Coming'),
+          h('b', null, gc.attending ? gc.attending + (gc.attending === 1 ? ' guest' : ' guests') : 'No replies yet')
+        ),
+        h('div', { class: 'hero-fact' },
+          h('span', { class: 'eyebrow' }, 'Checklist'),
+          h('b', null, prog.total ? prog.done + ' of ' + prog.total + ' done' : 'Nothing yet')
+        )
+      ];
+    return h('section', { class: 'card hero' }, head,
+      h('div', { class: 'count-row' },
+        h('div', { class: 'count-num' }, big),
+        h('div', { class: 'count-unit' }, unit)
+      ),
+      h('div', { class: 'hero-foot' },
+        h('div', { class: 'hero-fact' },
+          h('span', { class: 'eyebrow' }, cd.kind === 'past' ? 'Married on' : 'The day'),
+          h('b', null, dateLong(s.weddingDate))
+        ),
+        facts
+      ));
+  }
+
+  function moneySlices(state) {
+    const stats = L.categoryStats(state).filter((c) => c.projected > 0).sort((a, b) => b.projected - a.projected);
+    if (!stats.length) return [];
+    const top = stats.slice(0, 6).map((c) => ({ label: c.name, value: c.projected }));
+    const rest = sum(stats.slice(6), (c) => c.projected);
+    if (rest > 0) top.push({ label: 'Everything else', value: rest });
+    return top;
+  }
+
+  function moneyCard(state, t) {
+    const slices = moneySlices(state);
+    const body = slices.length
+      ? donutChart({ slices, size: 172, center: money0(t.projected), sub: 'projected' })
+      : h('div', { class: 'empty' },
+        h('b', null, 'Nothing priced yet'),
+        'Add your first expense and this chart starts to take shape.',
+        h('button', { class: 'btn sm primary', style: { marginTop: '10px' }, onclick: () => expenseModal(null) }, 'Add an expense'));
+
+    return h('section', { class: 'card donut-card' },
+      h('div', { class: 'card-head' },
+        h('h2', null, 'Where the money goes'),
+        h('a', { href: '#budget', class: 'btn sm ghost' }, 'Budget')
+      ),
+      body,
+      slices.length
+        ? h('div', { class: 'donut-foot' },
+          h('div', { class: 'donut-line' },
+            h('span', { class: 'muted small' }, t.budget > 0 ? 'Projected of ' + money0(t.budget) + ' budget' : 'Projected, no budget set'),
+            h('b', { class: 'small' }, t.budget > 0 ? pct(t.projectedRatio, 0) : '')
+          ),
+          t.budget > 0 ? progress(Math.min(t.projected, t.budget), t.budget, t.projected > t.budget) : null
+        )
+        : null);
+  }
+
+  function homeKpis(t) {
+    return h('div', { class: 'kpis' },
+      h('div', { class: 'kpi' },
+        h('label', null, 'Total budget'),
+        t.budget > 0 ? h('b', null, money0(t.budget)) : h('b', { class: 'soft' }, 'Not set'),
+        t.budget > 0
+          ? h('small', null, 'for the whole wedding')
+          : h('button', { class: 'btn sm', style: { marginTop: '6px' }, onclick: openWeddingModal }, 'Set your budget')
+      ),
+      h('div', { class: 'kpi' },
+        h('label', null, 'Committed'),
+        h('b', null, money0(t.committed)),
+        h('small', null, 'on booked vendors')
+      ),
+      h('div', { class: 'kpi' },
+        h('label', null, 'Paid so far'),
+        h('b', null, money0(t.paid)),
+        h('small', null, t.committed > 0 ? pct(t.paidRatio, 0) + ' of committed' : t.paid > 0 ? 'nothing booked yet' : 'no payments recorded')
+      ),
+      h('div', { class: 'kpi hero' },
+        h('label', null, 'Left to pay'),
+        h('b', null, money0(t.leftToPay)),
+        h('small', null, t.committed > 0 ? 'still owed on booked vendors' : 'nothing booked yet')
+      )
+    );
+  }
+
+  function comingCard(state, today) {
+    const list = L.upcomingPayments(state, today, 5);
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' },
+        h('h2', null, 'Coming up'),
+        h('a', { href: '#payments', class: 'btn sm ghost' }, 'All payments')
+      ),
+      list.length
+        ? h('div', { class: 'items' }, list.map((p) => h('div', { class: 'item pay-line' },
+          h('span', { class: 'dot ' + p.status }),
+          h('div', { class: 'grow' },
+            h('b', null, p.vendor || 'Payment'),
+            h('span', { class: 'sub' }, (p.label || 'Payment') + ' · ' + dueText(p))
+          ),
+          h('div', { class: 'pay-right' },
+            h('b', { class: 'num' }, moneyOf(p.amount)),
+            h('span', { class: 'pill ' + payClass(p.status) }, L.PAYMENT_STATUS_LABEL[p.status])
+          )
+        )))
+        : h('div', { class: 'empty' },
+          h('b', null, 'No payments on the calendar'),
+          'Add the first deposit and it will show up here.',
+          h('button', { class: 'btn sm primary', style: { marginTop: '10px' }, onclick: () => paymentModal(null) }, 'Add a payment'))
+    );
+  }
+
+  function guestsCard(state) {
+    const gc = L.guestCounts(state.guests);
+    const target = Number(state.settings.guestTarget) || 0;
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' },
+        h('h2', null, 'Who is coming'),
+        h('a', { href: '#guests', class: 'btn sm ghost' }, 'Guest list')
+      ),
+      gc.total
+        ? h('div', null,
+          h('div', { class: 'stat-triple' },
+            h('div', null, h('b', null, String(gc.yes)), h('span', null, 'yes')),
+            h('div', null, h('b', null, String(gc.no)), h('span', null, 'can not come')),
+            h('div', null, h('b', null, String(gc.pending)), h('span', null, 'still to reply'))
+          ),
+          h('div', { class: 'seat-line' },
+            h('b', null, gc.attending + (gc.attending === 1 ? ' seat' : ' seats')),
+            h('span', { class: 'muted small' }, target > 0 ? 'of your ' + target + ' goal' : 'including ' + gc.plusOnes + ' plus-ones')
+          ),
+          target > 0 ? progress(Math.min(gc.attending, target), target) : null,
+          h('p', { class: 'muted small seat-note' },
+            gc.plusOnes + (gc.plusOnes === 1 ? ' plus-one' : ' plus-ones') + ' counted in. ' +
+            (target > 0 ? Math.max(0, target - gc.attending) + ' seats still open.' : 'Set a guest goal in settings.'))
+        )
+        : h('div', { class: 'empty' },
+          h('b', null, 'No one on the list yet'),
+          'Add a few names and you will see replies add up here.',
+          h('button', { class: 'btn sm primary', style: { marginTop: '10px' }, onclick: () => guestModal(null) }, 'Add a guest'))
+    );
+  }
+
+  function nextCard(state, today) {
+    const tasks = L.nextTasks(state, today, 3);
+    const prog = L.checklistProgress(state);
+    return h('section', { class: 'card next-card' },
+      h('div', { class: 'card-head' },
+        h('h2', null, 'Next on your list'),
+        h('a', { href: '#checklist', class: 'btn sm ghost' }, 'Checklist')
+      ),
+      h('div', { class: 'progress-line' },
+        h('span', { class: 'muted small' }, prog.total ? prog.done + ' of ' + prog.total + ' done' : 'No tasks yet'),
+        progress(prog.done, prog.total)
+      ),
+      tasks.length
+        ? h('div', { class: 'grid g3 next-grid' }, tasks.map((t, i) => h('div', { class: 'next-item' },
+          h('span', { class: 'next-num' }, String(i + 1).padStart(2, '0')),
+          h('b', null, t.title),
+          h('span', { class: 'next-meta' },
+            t.due ? dateShort(t.due) : ((L.windowInfo(t.window) || {}).short || ''),
+            t.overdue ? h('span', { class: 'pill bad' }, 'Overdue') : null
+          )
+        )))
+        : h('div', { class: 'empty' },
+          h('b', null, 'All caught up'),
+          'Every task is ticked off. Add one of your own if something is missing.',
+          h('button', { class: 'btn sm', style: { marginTop: '10px' }, onclick: taskModal }, 'Add a task'))
+    );
+  }
+
+  function renderHome({ state }) {
+    const today = todayISO();
+    const cd = L.countdown(state.settings.weddingDate, today);
+    const t = L.totals(state);
+    return h('div', { class: 'screen home' },
+      backupReminder(store),
+      h('div', { class: 'page-head' },
+        h('div', null,
+          h('h1', null, 'Your wedding'),
+          h('p', null, cd.kind === 'none' ? 'Plan it together, calmly — one screen at a time.' : (coupleNames(state.settings) ? coupleNames(state.settings) + ' · ' + dateMedium(state.settings.weddingDate) : dateMedium(state.settings.weddingDate)))
+        ),
+        h('div', { class: 'toolbar' },
+          BUDGET ? null : h('button', { class: 'btn', onclick: () => guestModal(null) }, icon('users'), 'Add guest'),
+          h('button', { class: 'btn', onclick: () => paymentModal(null) }, icon('receipt'), 'Add payment'),
+          h('button', { class: 'btn primary', onclick: () => expenseModal(null) }, icon('plus'), 'Add expense')
+        )
+      ),
+      h('div', { class: 'hero-grid' }, heroBlock(state, cd), moneyCard(state, t)),
+      homeKpis(t),
+      BUDGET ? comingCard(state, today) : h('div', { class: 'grid g2' }, comingCard(state, today), guestsCard(state)),
+      BUDGET ? null : nextCard(state, today)
+    );
+  }
+
+  /* ---------------- budget ---------------- */
+  function budgetTable(state) {
+    const stats = L.categoryStats(state);
+    const t = L.totals(state);
+    return h('div', { class: 'table-wrap' },
+      h('table', { class: 'list budget-table' },
+        h('thead', null, h('tr', null,
+          h('th', null, 'Category'),
+          h('th', { class: 'r' }, 'Planned'),
+          h('th', { class: 'r' }, 'Projected'),
+          h('th', { class: 'r col-opt' }, 'Paid'),
+          h('th', { class: 'r' }, 'Left'),
+          h('th', { class: 'col-bar' }, '')
+        )),
+        h('tbody', null, stats.map((c) => h('tr', { class: c.over ? 'over-row' : '' },
+          h('td', null,
+            h('b', null, c.name),
+            c.over ? h('span', { class: 'pill bad tiny' }, 'Over plan') : null,
+            h('span', { class: 'sub' }, c.count ? c.count + (c.count === 1 ? ' expense' : ' expenses') : 'No expenses yet')
+          ),
+          h('td', { class: 'r' },
+            h('button', { class: 'plan-btn num', onclick: () => categoryModal(state.categories.find((x) => x.id === c.id)) }, c.planned > 0 ? moneyOf(c.planned) : 'Set amount')
+          ),
+          h('td', { class: 'r num' }, c.count ? moneyOf(c.projected) : dash),
+          h('td', { class: 'r num col-opt' }, c.count ? moneyOf(c.paid) : dash),
+          h('td', { class: 'r num' }, c.over
+            ? h('span', { class: 'over-amt' }, 'over ' + moneyOf(c.projected - c.planned))
+            : c.planned > 0 ? moneyOf(c.remaining) : dash),
+          h('td', { class: 'col-bar' }, progress(c.projected, c.planned, c.over))
+        ))),
+        h('tfoot', null, h('tr', null,
+          h('td', null, 'Everything'),
+          h('td', { class: 'r num' }, moneyOf(L.plannedTotal(state))),
+          h('td', { class: 'r num' }, moneyOf(t.projected)),
+          h('td', { class: 'r num col-opt' }, moneyOf(t.paid)),
+          h('td', { class: 'r num' }, L.plannedTotal(state) > 0
+            ? (L.plannedTotal(state) >= t.projected ? moneyOf(L.plannedTotal(state) - t.projected) : h('span', { class: 'over-amt' }, 'over ' + moneyOf(t.projected - L.plannedTotal(state))))
+            : dash),
+          h('td', { class: 'col-bar' }, null)
+        ))
+      ));
+  }
+
+  function expensesCard(state) {
+    const filter = state.categories.some((c) => c.id === ui.budgetFilter) ? ui.budgetFilter : 'all';
+    const list = state.expenses.filter((e) => filter === 'all' || e.categoryId === filter);
+    const sorted = list.slice().sort((a, b) => {
+      const rank = { booked: 0, quoted: 1, idea: 2 };
+      const r = (rank[a.status] == null ? 3 : rank[a.status]) - (rank[b.status] == null ? 3 : rank[b.status]);
+      return r !== 0 ? r : L.projectedOf(b) - L.projectedOf(a);
+    });
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' },
+        h('div', null,
+          h('h2', null, 'Vendors and expenses'),
+          h('p', { class: 'muted small head-note' }, sorted.length + (sorted.length === 1 ? ' expense' : ' expenses') + (filter === 'all' ? '' : ' in this category'))
+        ),
+        h('div', { class: 'toolbar' },
+          h('select', {
+            class: 'inline',
+            'aria-label': 'Filter by category',
+            onchange: (e) => { ui.budgetFilter = e.target.value; APP.render(); }
+          }, [h('option', { value: 'all', selected: filter === 'all' }, 'All categories')].concat(
+            state.categories.map((c) => h('option', { value: c.id, selected: filter === c.id }, c.name))
+          )),
+          h('button', { class: 'btn sm', onclick: () => expenseModal(null) }, icon('plus'), 'Add')
+        )
+      ),
+      sorted.length
+        ? h('div', { class: 'items' }, sorted.map((e) => {
+          const pays = state.payments.filter((p) => p.expenseId === e.id);
+          const paidAmt = sum(pays.filter((p) => p.paidOn), (p) => p.amount);
+          return h('div', { class: 'item exp-item' },
+            h('div', { class: 'grow' },
+              h('div', { class: 'exp-top' },
+                h('b', null, e.vendor || 'Vendor'),
+                h('span', { class: 'pill ' + expClass(e.status) }, L.EXPENSE_STATUS_LABEL[e.status] || 'Expense')
+              ),
+              h('span', { class: 'sub' }, (e.item || 'No description') + ' · ' + L.categoryName(state, e.categoryId)),
+              pays.length ? h('span', { class: 'sub' }, pays.length + (pays.length === 1 ? ' payment' : ' payments') + ' · ' + moneyOf(paidAmt) + ' paid') : null
+            ),
+            h('div', { class: 'exp-amt' },
+              h('b', { class: 'num' }, moneyOf(L.projectedOf(e))),
+              h('span', { class: 'sub' }, e.cost != null ? 'agreed' : e.estimate != null ? 'estimate' : 'no price yet')
+            ),
+            h('button', { class: 'btn sm ghost', 'aria-label': 'Edit ' + (e.vendor || 'expense'), onclick: () => expenseModal(e) }, icon('edit'))
+          );
+        }))
+        : h('div', { class: 'empty' },
+          h('b', null, filter === 'all' ? 'No expenses yet' : 'Nothing in this category yet'),
+          'Add a vendor, an estimate and the app keeps the maths for you.',
+          h('button', { class: 'btn sm primary', style: { marginTop: '10px' }, onclick: () => expenseModal(null) }, 'Add an expense'))
+    );
+  }
+
+  function renderBudget({ state }) {
+    const t = L.totals(state);
+    const unalloc = L.unallocated(state);
+    return h('div', { class: 'screen budget' },
+      h('div', { class: 'page-head' },
+        h('div', null,
+          h('h1', null, 'Budget'),
+          h('p', null, 'What you have planned, what it will really cost, and what is already paid.')
+        ),
+        h('div', { class: 'toolbar' },
+          h('button', { class: 'btn', onclick: () => categoryModal(null) }, icon('tag'), 'Add category'),
+          h('button', { class: 'btn primary', onclick: () => expenseModal(null) }, icon('plus'), 'Add expense')
+        )
+      ),
+      h('div', { class: 'kpis' },
+        h('div', { class: 'kpi' },
+          h('label', null, 'Total budget'),
+          t.budget > 0 ? h('b', null, money0(t.budget)) : h('b', { class: 'soft' }, 'Not set'),
+          t.budget > 0 ? h('small', null, L.plannedTotal(state) > 0 ? 'across ' + state.categories.filter((c) => Number(c.planned) > 0).length + ' categories' : 'nothing planned yet') : h('button', { class: 'btn sm', style: { marginTop: '6px' }, onclick: openWeddingModal }, 'Set your budget')
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Planned'),
+          h('b', null, money0(L.plannedTotal(state))),
+          h('small', null, t.budget <= 0 ? 'set a total budget to compare' : unalloc >= 0 ? money0(unalloc) + ' unallocated' : money0(-unalloc) + ' over-allocated')
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Projected'),
+          h('b', null, money0(t.projected)),
+          h('small', null, t.budget > 0 ? (t.projected > t.budget ? money0(t.projected - t.budget) + ' over budget' : money0(t.budget - t.projected) + ' under budget') : 'set a budget to compare')
+        ),
+        h('div', { class: 'kpi hero' },
+          h('label', null, 'Left to pay'),
+          h('b', null, money0(t.leftToPay)),
+          h('small', null, money0(t.paid) + ' already paid')
+        )
+      ),
+      h('section', { class: 'card' },
+        h('div', { class: 'card-head' },
+          h('h2', null, 'Where the money goes'),
+          h('span', { class: 'muted small' }, 'Tap a planned amount to change it')
+        ),
+        budgetTable(state)
+      ),
+      expensesCard(state)
+    );
+  }
+
+  /* ---------------- payments ---------------- */
+  function paymentRow(p) {
+    return h('div', { class: 'item pay-row' },
+      h('span', { class: 'dot ' + p.status }),
+      h('div', { class: 'grow' },
+        h('b', null, p.vendor || 'Payment'),
+        h('span', { class: 'sub' }, (p.label || 'Payment') + ' · ' + (p.status === 'paid' ? dueText(p) : (L.isISO(p.due) ? 'due ' + dateShort(p.due) + ' · ' + dueText(p) : 'no date set')))
+      ),
+      h('div', { class: 'pay-right' },
+        h('b', { class: 'num' }, moneyOf(p.amount)),
+        h('span', { class: 'pill ' + payClass(p.status) }, L.PAYMENT_STATUS_LABEL[p.status] || 'Payment')
+      ),
+      h('div', { class: 'pay-actions' },
+        p.status === 'paid'
+          ? h('button', { class: 'btn sm', onclick: () => undoPaid(p) }, 'Undo')
+          : h('button', { class: 'btn sm', onclick: () => markPaid(p) }, 'Mark paid'),
+        h('button', { class: 'btn sm ghost', 'aria-label': 'Delete payment', onclick: () => deletePayment(p) }, icon('trash'))
+      )
+    );
+  }
+
+  function paymentGroupCard(state, title, note, list) {
+    if (!list.length) return null;
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' },
+        h('div', null,
+          h('h2', null, title),
+          h('p', { class: 'muted small head-note' }, note)
+        ),
+        h('span', { class: 'group-total num' }, moneyOf(L.round2(sum(list, (p) => p.amount))))
+      ),
+      h('div', { class: 'items' }, list.map(paymentRow))
+    );
+  }
+
+  function renderPayments({ state }) {
+    const today = todayISO();
+    const g = L.paymentGroups(state, today);
+    const t = L.totals(state);
+    const overdueAmt = sum(g.overdue, (p) => p.amount);
+    const soonAmt = sum(g.soon, (p) => p.amount);
+
+    return h('div', { class: 'screen payments' },
+      h('div', { class: 'page-head' },
+        h('div', null,
+          h('h1', null, 'Payments'),
+          h('p', null, 'Deposits, instalments and final balances — in the order they land.')
+        ),
+        h('div', { class: 'toolbar' },
+          h('button', { class: 'btn primary', onclick: () => paymentModal(null) }, icon('plus'), 'Add payment')
+        )
+      ),
+      h('div', { class: 'kpis' },
+        h('div', { class: 'kpi' + (g.overdue.length ? ' alert' : '') },
+          h('label', null, 'Overdue'),
+          h('b', null, moneyOf(L.round2(overdueAmt))),
+          h('small', null, g.overdue.length ? g.overdue.length + (g.overdue.length === 1 ? ' payment late' : ' payments late') : 'nothing late')
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Next 30 days'),
+          h('b', null, moneyOf(L.round2(soonAmt))),
+          h('small', null, g.soon.length ? g.soon.length + (g.soon.length === 1 ? ' payment' : ' payments') + ' coming' : 'nothing due soon')
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Paid so far'),
+          h('b', null, money0(t.paid)),
+          h('small', null, g.paid.length + (g.paid.length === 1 ? ' payment made' : ' payments made'))
+        ),
+        h('div', { class: 'kpi hero' },
+          h('label', null, 'Still to pay'),
+          h('b', null, money0(t.leftToPay)),
+          h('small', null, t.committed > 0 ? 'on booked vendors' : 'nothing booked yet')
+        )
+      ),
+      state.payments.length
+        ? h('div', { class: 'pay-groups' },
+          paymentGroupCard(state, 'Overdue', 'Past the due date', g.overdue),
+          paymentGroupCard(state, 'Next 30 days', 'Coming up soon', g.soon),
+          paymentGroupCard(state, 'Later', 'Already on the calendar', g.later),
+          paymentGroupCard(state, 'Paid', 'Most recent first', g.paid)
+        )
+        : h('section', { class: 'card' },
+          h('div', { class: 'empty' },
+            h('b', null, 'No payments yet'),
+            'Add a deposit against a vendor and you will never miss a due date again.',
+            h('button', { class: 'btn primary', style: { marginTop: '12px' }, onclick: () => paymentModal(null) }, 'Add your first payment')
+          ))
+    );
+  }
+
+  /* ---------------- guests ---------------- */
+  function guestRow(state, g) {
+    return h('tr', null,
+      h('td', { class: 'g-name' },
+        h('b', null, g.name || 'Guest'),
+        g.plusOne ? h('span', { class: 'sub' }, 'with ' + (g.plusOneName || 'a plus-one')) : null
+      ),
+      h('td', { class: 'col-opt small muted' }, g.household || dash),
+      h('td', { class: 'col-opt small' }, sideLabel(state, g.side)),
+      h('td', { class: 'col-opt small muted' }, g.group || dash),
+      h('td', null,
+        h('button', {
+          class: 'pill rsvp ' + rsvpClass(g.rsvp),
+          title: 'Click to change the reply',
+          onclick: () => store.update((s) => { const row = s.guests.find((x) => x.id === g.id); if (row) row.rsvp = L.cycleRsvp(row.rsvp); })
+        }, rsvpLabel(g.rsvp))
+      ),
+      h('td', { class: 'col-opt small muted' }, g.meal || dash),
+      h('td', { class: 'col-opt small muted' }, g.table ? 'Table ' + g.table : dash),
+      h('td', { class: 'r' },
+        h('button', { class: 'btn sm ghost', 'aria-label': 'Edit ' + (g.name || 'guest'), onclick: () => guestModal(g) }, icon('edit'))
+      )
+    );
+  }
+
+  function renderGuests({ state }) {
+    const gc = L.guestCounts(state.guests);
+    const target = Number(state.settings.guestTarget) || 0;
+    const body = h('div', { class: 'guest-body' });
+    const countLine = h('span', { class: 'muted small' });
+
+    function paint() {
+      const current = store.get();
+      const list = L.sortGuests(L.filterGuests(current.guests, { query: ui.guestQuery, rsvp: ui.guestRsvp }));
+      body.textContent = '';
+      countLine.textContent = list.length + (list.length === 1 ? ' guest' : ' guests') + (list.length === current.guests.length ? '' : ' of ' + current.guests.length);
+      if (!list.length) {
+        body.append(h('div', { class: 'empty' },
+          h('b', null, current.guests.length ? 'No one matches that' : 'No one on the list yet'),
+          current.guests.length ? 'Try another name, or clear the filter.' : 'Add a guest by hand, or paste a whole list in one go.',
+          current.guests.length
+            ? h('button', { class: 'btn sm', style: { marginTop: '10px' }, onclick: () => { ui.guestQuery = ''; ui.guestRsvp = 'all'; APP.render(); } }, 'Clear search')
+            : h('div', { class: 'empty-actions' },
+              h('button', { class: 'btn primary sm', onclick: () => guestModal(null) }, 'Add a guest'),
+              h('button', { class: 'btn sm', onclick: bulkAddGuests }, 'Paste a list'))
+        ));
+        return;
+      }
+      body.append(h('div', { class: 'table-wrap' },
+        h('table', { class: 'list guest-table' },
+          h('thead', null, h('tr', null,
+            h('th', null, 'Guest'),
+            h('th', { class: 'col-opt' }, 'Household'),
+            h('th', { class: 'col-opt' }, 'Side'),
+            h('th', { class: 'col-opt' }, 'Group'),
+            h('th', null, 'RSVP'),
+            h('th', { class: 'col-opt' }, 'Meal'),
+            h('th', { class: 'col-opt' }, 'Table'),
+            h('th', { class: 'r' }, '')
+          )),
+          h('tbody', null, list.map((g) => guestRow(current, g)))
+        )));
+    }
+    paint();
+
+    return h('div', { class: 'screen guests' },
+      h('div', { class: 'page-head' },
+        h('div', null,
+          h('h1', null, 'Who is coming'),
+          h('p', null, gc.total ? gc.total + ' names on the list · ' + gc.attending + ' seats once plus-ones are counted' : 'Names, households and replies in one calm list.')
+        ),
+        h('div', { class: 'toolbar' },
+          h('button', { class: 'btn', onclick: exportGuests }, icon('download'), 'Export'),
+          h('button', { class: 'btn', onclick: importGuests }, icon('upload'), 'Import'),
+          h('button', { class: 'btn', onclick: bulkAddGuests }, 'Paste a list'),
+          h('button', { class: 'btn primary', onclick: () => guestModal(null) }, icon('plus'), 'Add guest')
+        )
+      ),
+      h('div', { class: 'kpis' },
+        h('div', { class: 'kpi hero' },
+          h('label', null, 'Coming'),
+          h('b', null, String(gc.attending)),
+          h('small', null, gc.yes + ' yes · ' + gc.plusOnes + (gc.plusOnes === 1 ? ' plus-one' : ' plus-ones'))
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Yes'),
+          h('b', null, String(gc.yes)),
+          h('small', null, 'replied yes')
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Can not come'),
+          h('b', null, String(gc.no)),
+          h('small', null, 'sent their regrets')
+        ),
+        h('div', { class: 'kpi' },
+          h('label', null, 'Still to reply'),
+          h('b', null, String(gc.pending)),
+          h('small', null, 'waiting on a reply')
+        )
+      ),
+      h('section', { class: 'card' },
+        h('div', { class: 'card-head guest-head' },
+          h('div', { class: 'toolbar' },
+            h('input', {
+              class: 'inline search', type: 'search', placeholder: 'Search guests', value: ui.guestQuery,
+              'aria-label': 'Search guests',
+              oninput: (e) => { ui.guestQuery = e.target.value; paint(); }
+            }),
+            h('div', { class: 'seg', role: 'group', 'aria-label': 'Filter by reply' },
+              [['all', 'Everyone'], ['yes', 'Yes'], ['no', 'No'], ['pending', 'Waiting']].map(([id, label]) =>
+                h('button', {
+                  'aria-pressed': String(ui.guestRsvp === id),
+                  onclick: () => { ui.guestRsvp = id; paint(); APP.render(); }
+                }, label))
+            )
+          ),
+          countLine
+        ),
+        gc.total ? sideLine(state) : null,
+        body
+      )
+    );
+  }
+
+  function sideLine(state) {
+    const sc = L.sideCounts(state.guests);
+    const part = (key) => sc[key].invited
+      ? h('span', null, h('b', null, key === 'both' ? 'Both sides' : partnerName(state.settings, key)), ' ' + sc[key].invited + ' invited, ' + sc[key].attending + ' coming')
+      : null;
+    return h('p', { class: 'muted small side-line' }, ['p1', 'p2', 'both'].map(part).filter(Boolean));
+  }
+
+  /* ---------------- checklist ---------------- */
+  function renderChecklist({ state }) {
+    const today = todayISO();
+    const windows = L.tasksByWindow(state, today);
+    const prog = L.checklistProgress(state);
+    const overdue = windows.reduce((n, w) => n + w.items.filter((t) => t.overdue).length, 0);
+    const total = windows.reduce((n, w) => n + w.total, 0);
+
+    return h('div', { class: 'screen checklist' },
+      h('div', { class: 'page-head' },
+        h('div', null,
+          h('h1', null, 'Checklist'),
+          h('p', null, 'The whole year, in the order it happens.')
+        ),
+        h('div', { class: 'toolbar' },
+          h('button', { class: 'btn primary', onclick: taskModal }, icon('plus'), 'Add task')
+        )
+      ),
+      h('section', { class: 'card check-summary' },
+        h('div', { class: 'check-summary-top' },
+          h('div', null,
+            h('b', { class: 'check-big' }, prog.done + ' of ' + prog.total),
+            h('span', { class: 'muted small' }, ' tasks done')
+          ),
+          h('div', { class: 'toolbar' },
+            overdue ? h('span', { class: 'pill bad' }, overdue + (overdue === 1 ? ' task overdue' : ' tasks overdue')) : h('span', { class: 'pill good' }, 'Nothing overdue'),
+            h('span', { class: 'pill accent' }, pct(prog.ratio, 0) + ' complete')
+          )
+        ),
+        progress(prog.done, prog.total)
+      ),
+      L.isISO(state.settings.weddingDate) ? null : h('div', { class: 'banner' },
+        h('span', null, 'Add your wedding date and every task gets a due date automatically.'),
+        h('button', { class: 'btn sm', onclick: openWeddingModal }, 'Set the date')),
+      total ? h('section', { class: 'card check-card' }, windows.map((w) => w.total ? h('div', { class: 'window' },
+        h('div', { class: 'window-head' },
+          h('h3', null, w.label),
+          w.due ? h('span', { class: 'muted small' }, 'by ' + dateMedium(w.due)) : null,
+          h('span', { class: 'pill' }, w.done + '/' + w.total)
+        ),
+        h('div', { class: 'items' }, w.items.map((t) => h('div', { class: 'item task-row' + (t.done ? ' done' : '') },
+          h('input', { type: 'checkbox', checked: !!t.done, 'aria-label': t.title, onchange: () => toggleTask(t) }),
+          h('div', { class: 'grow' },
+            h('span', { class: 'task-title' }, t.title),
+            (t.due || t.custom) ? h('span', { class: 'sub' }, [t.due ? 'Due ' + dateShort(t.due) : '', t.custom ? 'Added by you' : ''].filter(Boolean).join(' · ')) : null
+          ),
+          t.overdue ? h('span', { class: 'pill bad' }, 'Overdue') : null,
+          t.custom ? h('button', { class: 'btn sm ghost', 'aria-label': 'Delete task', onclick: () => deleteTask(t) }, icon('trash')) : null
+        )))
+      ) : null))
+        : h('section', { class: 'card' },
+          h('div', { class: 'empty' },
+            h('b', null, 'Nothing on the checklist'),
+            'Add your own tasks and they will sit in the right part of the year.',
+            h('button', { class: 'btn primary', style: { marginTop: '12px' }, onclick: taskModal }, 'Add a task')
+          ))
+    );
+  }
+
+  /* ---------------- settings ---------------- */
+  function settingsCard(state) {
+    const s = state.settings || {};
+    const text = (key, label, attrs) => field(label, h('input', Object.assign({
+      class: 'inline', value: s[key] == null ? '' : s[key],
+      onchange: (e) => setSetting(key, e.target.value)
+    }, attrs || {})));
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' },
+        h('h2', null, 'Your wedding'),
+        h('span', { class: 'muted small' }, 'Saved automatically')
+      ),
+      h('div', { class: 'settings-grid' },
+        text('partner1', 'First name', { placeholder: 'Maya' }),
+        text('partner2', 'Second name', { placeholder: 'Sam' }),
+        field('Wedding date', h('input', {
+          class: 'inline', type: 'date', value: s.weddingDate || '', onchange: (e) => setSetting('weddingDate', e.target.value)
+        }), BUDGET ? 'The countdown follows this.' : 'Every countdown and checklist date follows this.'),
+        field('Total budget', h('input', {
+          class: 'inline', type: 'number', min: '0', step: '100', inputmode: 'decimal', value: s.totalBudget || '',
+          onchange: (e) => setSetting('totalBudget', Math.max(0, Number(e.target.value) || 0))
+        }), 'What you can spend in total.'),
+        BUDGET ? null : field('Guest target', h('input', {
+          class: 'inline', type: 'number', min: '0', step: '1', inputmode: 'numeric', value: s.guestTarget || '',
+          onchange: (e) => setSetting('guestTarget', Math.max(0, Math.round(Number(e.target.value) || 0)))
+        }), 'A number to aim for, including plus-ones.'),
+        field('Currency symbol', h('input', {
+          class: 'inline', maxlength: '3', value: s.currency || '$',
+          onchange: (e) => setSetting('currency', String(e.target.value || '$').slice(0, 3) || '$')
+        }), 'For example $, € or £.')
+      )
+    );
+  }
+
+  function renderSettings({ state }) {
+    const s = state.settings || {};
+    const names = coupleNames(s);
+    return h('div', { class: 'screen settings' },
+      h('div', { class: 'page-head' },
+        h('div', null,
+          h('h1', null, 'Settings'),
+          h('p', null, names ? 'Everything about ' + names + ', in one place.' : 'The names, the date and the numbers behind every screen.')
+        )
+      ),
+      settingsCard(state),
+      h('div', { class: 'grid g2' },
+        themeCard(store, COLORWAYS, (st) => st.settings, (st, patch) => { st.settings = Object.assign({}, st.settings, patch); }),
+        backupCard(store, { filePrefix: BUDGET ? 'wedding-budget-tracker' : 'calm-wedding-planner', sample: true, onLoadSample: window.__loadSample })
+      )
+    );
+  }
+
+  /* ---------------- boot ---------------- */
+  const withNormalState = (render) => (ctx) => { L.normalizeState(ctx.state); return render(ctx); };
+  const allScreens = [
+    { id: 'home', label: 'Home', icon: 'home', render: withNormalState(renderHome) },
+    { id: 'budget', label: 'Budget', icon: 'wallet', render: withNormalState(renderBudget) },
+    { id: 'payments', label: 'Payments', icon: 'receipt', render: withNormalState(renderPayments) },
+    { id: 'guests', label: 'Guests', icon: 'users', render: withNormalState(renderGuests) },
+    { id: 'checklist', label: 'Checklist', icon: 'check', render: withNormalState(renderChecklist) },
+    { id: 'settings', label: 'Settings', icon: 'settings', render: withNormalState(renderSettings) }
+  ];
+  const screens = BUDGET ? allScreens.filter((x) => x.id !== 'guests' && x.id !== 'checklist') : allScreens;
+
+  APP = createApp({
+    name: BUDGET ? 'Wedding Budget Tracker' : 'The Calm Wedding Planner',
+    tagline: BUDGET ? 'Every cost and payment, counted' : 'Plan it together, calmly',
+    mark: BUDGET ? 'B' : 'W',
+    screens,
+    store,
+    colorways: COLORWAYS,
+    getSettings: (s) => s.settings
+  });
+})();
+
+</script>
+</body>
+</html>
