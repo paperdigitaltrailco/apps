@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etsy Fee Calculator (2026): Fees, Profit &amp; Margin</title>
+<meta name="description" content="Free Etsy fee calculator for 2026. See the listing, transaction, payment processing and Offsite Ads fees on a sale, what you keep, your profit after costs, and the price you need for a target margin.">
+<link rel="canonical" href="https://paperdigitaltrailco.github.io/apps/etsy-fee-calculator/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#f6f2e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaperDigitalTrailCo">
+<meta property="og:title" content="Etsy Fee Calculator (2026): Fees, Profit & Margin">
+<meta property="og:description" content="See every Etsy fee on a sale, what you keep, and your real profit after costs. Free, no sign-up.">
+<meta property="og:url" content="https://paperdigitaltrailco.github.io/apps/etsy-fee-calculator/">
+<meta property="og:image" content="https://paperdigitaltrailco.github.io/apps/etsy-fee-calculator/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Etsy Fee Calculator (2026) with a sample fee breakdown for a $28 sale">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Etsy Fee Calculator (2026): Fees, Profit & Margin">
+<meta name="twitter:description" content="See every Etsy fee on a sale, what you keep, and your real profit after costs. Free, no sign-up.">
+<meta name="twitter:image" content="https://paperdigitaltrailco.github.io/apps/etsy-fee-calculator/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Etsy Fee Calculator (2026)",
+  "url": "https://paperdigitaltrailco.github.io/apps/etsy-fee-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (runs in a web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Free calculator for Etsy seller fees: listing, transaction, payment processing and Offsite Ads fees, what you keep, profit after your costs, margin, and the price needed for a target margin.",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "creator": { "@type": "Organization", "name": "PaperDigitalTrailCo" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does Etsy take fees on shipping?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The 6.5% transaction fee and the 3% payment processing fee are both charged on the shipping you charge the buyer, not just the item price. Offsite Ads fees are charged on shipping too. That is why free shipping with the cost built into the price costs you about the same in fees as charging shipping separately." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the Offsite Ads fee?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Etsy advertises listings on sites like Google, Instagram and Pinterest. If a buyer clicks one of those ads and buys from your shop within 30 days, Etsy charges an Offsite Ads fee of 15% of the order (items plus shipping). Shops that have made $10,000 or more in sales over the past 365 days pay 12% instead, and can't opt out. The fee is capped at $100 per order. You only pay it on orders that came from an ad." }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does Etsy take from a $20 sale?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For a US seller, a $20 item with free shipping costs $0.20 listing fee, $1.30 transaction fee (6.5%) and $0.85 payment processing fee (3% + $0.25), so $2.35 in total and you keep $17.65. If sales tax was added to the order, the processing fee is a little higher, because it is charged on the tax as well. If the sale came from an Offsite Ad, add $3.00 (15%)." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the $0.20 listing fee charged again when an item sells?",
+      "acceptedAnswer": { "@type": "Answer", "text": "You pay $0.20 when you publish a listing. If the listing has more than one in stock, Etsy renews it automatically for $0.20 after each item sells, so selling 3 of an item from one order costs 3 × $0.20. This calculator counts $0.20 for every item sold, which matches what most sellers see on their statement." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do discounts and coupons lower my Etsy fees?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Transaction, processing and Offsite Ads fees are charged on what the buyer actually pays, so a discount lowers them. The listing fee stays $0.20 per item. A discount still lowers your profit much more than it lowers your fees, so check the result before running a sale." }
+    },
+    {
+      "@type": "Question",
+      "name": "Are these rates right if I don't sell from the US?",
+      "acceptedAnswer": { "@type": "Answer", "text": "This calculator uses the rates for sellers whose bank account is in the United States. The listing fee and the 6.5% transaction fee are the same everywhere, but payment processing fees depend on where your bank account is (for example 4% + £0.20 in the UK and 4% + €0.30 in most of the EU), and sellers in some countries also pay a regulatory operating fee. Check etsy.com/legal/fees for your country." }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#f6f2e9; --ink:#1f2421; --ink2:#59605b; --accent:#2f6f62; --accentSoft:#e1ece8;
+  --card:#fffdf8; --line:#e6dfd1; --line2:#d8cfbd; --bad:#a4473a; --focus:#2f6f62;
+  --serif:'New York','Iowan Old Style',Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{padding:18px 0 0}
+.brand{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.hero{padding:22px 0 18px;max-width:760px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,6vw,46px)}
+.lede{font-size:18px;color:var(--ink2);margin:12px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:22px;margin-bottom:4px}
+.hint{font-size:13.5px;color:var(--ink2);margin:0}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);padding:0;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-weight:600;font-size:14.5px;margin-bottom:5px}
+.field small{display:block;font-size:12.5px;color:var(--ink2);margin-top:4px;line-height:1.35}
+.money{position:relative;display:flex}
+.money>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink2);pointer-events:none}
+input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:44px}
+.money input{padding-left:24px}
+input[type=text]:hover,select:hover{border-color:#b9ae98}
+.with-unit{display:flex;gap:8px}
+.with-unit .money{flex:1}
+.with-unit select{width:auto;flex:0 0 auto}
+.toggle{display:flex;gap:12px;align-items:flex-start;background:var(--accentSoft);border-radius:12px;padding:12px 14px;cursor:pointer}
+.toggle input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:0 0 auto}
+.toggle b{display:block;font-size:15px}
+.toggle span{font-size:13px;color:var(--ink2)}
+.rates{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rates label{display:flex;gap:8px;align-items:center;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:44px}
+.rates input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.rates[aria-disabled=true]{opacity:.5}
+details.more{margin-top:14px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--accent);padding:6px 0}
+.note{font-size:13px;color:var(--ink2);margin:16px 0 0}
+
+.results{position:sticky;top:16px}
+.total-sale{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;color:var(--ink2);border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:12px}
+.total-sale b{color:var(--ink);font-size:16px}
+.rows{margin:6px 0 0;padding:0;list-style:none}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.rows li span small{display:block;color:var(--ink2);font-size:12.5px}
+.rows li b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.rows li.sum{border-bottom:1px solid var(--line);font-weight:700}
+.rows li.sum b{font-weight:700}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--accentSoft);border-radius:12px;padding:12px 14px}
+.stat span{display:block;font-size:13px;color:var(--ink2);font-weight:600}
+.stat b{display:block;font-family:var(--serif);font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat.main{background:var(--accent);color:#fff}
+.stat.main span{color:#dcebe6}
+.stat.neg b{color:var(--bad)}
+.stat.main.neg{background:var(--bad)}
+.stat.main.neg b{color:#fff}
+.cost-line{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
+.reverse{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.reverse h3{font-size:18px}
+.reverse .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:15px}
+.reverse .row input{width:84px;text-align:right}
+.pctbox{position:relative;display:inline-flex}
+.pctbox input{padding-right:26px}
+.pctbox span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--ink2)}
+.answer{margin:10px 0 0;font-size:15px}
+.answer b{font-family:var(--serif);font-size:22px}
+
+.cta{margin-top:16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;font-size:15px}
+.cta p{margin:0}
+.cta a{font-weight:600}
+
+main section.text{max-width:760px;margin:44px 0 0}
+section.text h2{font-size:clamp(24px,4.5vw,30px);margin-bottom:12px}
+section.text h3{font-size:19px;margin:22px 0 6px}
+section.text p{margin:0 0 10px}
+.fee-defs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.fee-defs div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fee-defs h3{margin:0 0 4px;font-size:18px}
+.fee-defs p{margin:0;font-size:15px;color:var(--ink2)}
+.fee-defs .rate{color:var(--accent);font-weight:700;font-family:var(--sans);font-size:14px;display:block;margin-bottom:4px}
+.faq h3{margin-top:24px}
+footer{margin:48px 0 0;border-top:1px solid var(--line2);padding:20px 0 36px;font-size:13.5px;color:var(--ink2)}
+footer p{margin:0 0 6px}
+
+.peek{display:none}
+@media (max-width:820px){
+  .calc{grid-template-columns:1fr}
+  .results{position:static}
+  .fee-defs{grid-template-columns:1fr}
+  .peek{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:5;justify-content:space-between;align-items:center;gap:10px;
+    background:var(--ink);color:#fff;text-decoration:none;border-radius:12px;padding:12px 16px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+    transition:opacity .2s,transform .2s}
+  .peek b{font-variant-numeric:tabular-nums}
+  .peek em{font-style:normal;color:#cfe3dc;font-size:13px;white-space:nowrap}
+  .peek.hide{opacity:0;transform:translateY(12px);pointer-events:none}
+  footer{padding-bottom:84px}
+}
+@media (max-width:480px){
+  .grid2 .wide-sm{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.peek{transition:none}}
+@media (max-width:400px){
+  .card{padding:16px}
+  .grid2{gap:10px}
+  .stat b{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">PaperDigitalTrailCo · free seller tools</div></header>
+<main>
+  <div class="hero">
+    <h1>Etsy Fee Calculator (2026)</h1>
+    <p class="lede">Enter a sale to see <b>every Etsy fee</b>, what you keep, and your <b>real profit</b> after your own costs. Free, no sign-up, and nothing you type leaves this page.</p>
+  </div>
+
+  <div class="calc">
+    <form class="card" id="calc" autocomplete="off" novalidate onsubmit="return false">
+      <h2>Your sale</h2>
+      <p class="hint">Results update as you type.</p>
+
+      <fieldset>
+        <legend>The order</legend>
+        <div class="grid2">
+          <div class="field">
+            <label for="price">Item price</label>
+            <div class="money"><span>$</span><input type="text" inputmode="decimal" id="price" value="28.00"></div>
+          </div>
+          <div class="field">
+            <label for="qty">Quantity</label>
+            <input type="text" inputmode="numeric" id="qty" value="1">
+          </div>
+          <div class="field">
+            <label for="shipping">Shipping charged</label>
+            <div class="money"><span>$</span><input type="text" inputmode="decimal" id="shipping" value="4.50"></div>
+            <small>What the buyer paid you for shipping. 0 for free shipping.</small>
+          </div>
+          <div class="field wide-sm">
+            <label for="discount">Discount</label>
+            <div class="with-unit">
+              <div class="money"><span id="discSym">$</span><input type="text" inputmode="decimal" id="discount" value="0"></div>
+              <select id="discUnit" aria-label="Discount type"><option value="amt">$ off</option><option value="pct">% off</option></select>
+            </div>
+            <small>Sale or coupon on the items.</small>
+          </div>
+        </div>
+        <details class="more">
+          <summary>Sales tax on the order (optional)</summary>
+          <div class="field" style="margin-top:8px">
+            <label for="tax">Sales tax the buyer paid</label>
+            <div class="money"><span>$</span><input type="text" inputmode="decimal" id="tax" value="0"></div>
+            <small>Etsy collects and pays this for you, so it isn't your income, but the 3% processing fee is charged on it too.</small>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your costs</legend>
+        <div class="grid2">
+          <div class="field">
+            <label for="materials">Materials per item</label>
+            <div class="money"><span>$</span><input type="text" inputmode="decimal" id="materials" value="6.00"></div>
+          </div>
+          <div class="field">
+            <label for="packaging">Packaging per order</label>
+            <div class="money"><span>$</span><input type="text" inputmode="decimal" id="packaging" value="1.20"></div>
+          </div>
+          <div class="field">
+            <label for="postage">Postage label</label>
+            <div class="money"><span>$</span><input type="text" inputmode="decimal" id="postage" value="4.10"></div>
+            <small>What you paid for the label.</small>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Offsite Ads</legend>
+        <label class="toggle" for="offsite">
+          <input type="checkbox" id="offsite">
+          <span><b>This order came from an Offsite Ad</b><span>Etsy charges this only on orders from its ads on Google, Pinterest and other sites.</span></span>
+        </label>
+        <div class="rates" id="rates" role="radiogroup" aria-label="Offsite Ads rate" aria-disabled="true">
+          <label><input type="radio" name="offrate" value="15" checked disabled> 15% (most shops)</label>
+          <label><input type="radio" name="offrate" value="12" disabled> 12% (over $10k/yr in sales)</label>
+        </div>
+      </fieldset>
+
+      <p class="note">Rates are for sellers with a US bank account: $0.20 listing, 6.5% transaction, 3% + $0.25 payment processing. Sellers in other countries pay a different processing fee, and some pay a regulatory operating fee.</p>
+    </form>
+
+    <div class="results">
+      <section class="card" aria-labelledby="resTitle">
+        <h2 id="resTitle">What Etsy takes</h2>
+        <div class="total-sale"><span>Order total <small id="totalNote">(items after discount + shipping)</small></span><b id="oBase">$0.00</b></div>
+        <ul class="rows" id="feeRows" aria-live="polite"></ul>
+        <div class="big">
+          <div class="stat"><span>What you keep</span><b id="oKeep">$0.00</b></div>
+          <div class="stat main" id="profitBox"><span>Your profit</span><b id="oProfit">$0.00</b></div>
+          <div class="stat" id="marginBox"><span>Profit margin</span><b id="oMargin">0%</b></div>
+          <div class="stat"><span>Etsy fees, % of sale</span><b id="oFeePct">0%</b></div>
+        </div>
+        <p class="cost-line" id="costLine"></p>
+
+        <div class="reverse">
+          <h3>Price needed for a target margin</h3>
+          <div class="row">
+            <label for="target">I want a profit margin of</label>
+            <span class="pctbox"><input type="text" inputmode="decimal" id="target" value="40"><span>%</span></span>
+          </div>
+          <p class="answer" id="revOut" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <aside class="cta">
+        <p>Track this for every sale, plus your costs and monthly profit: <a id="cta1" href="https://paperdigitaltrailco.etsy.com/listing/4641627861/profit-tracker-app-for-etsy-sellers-etsy">Shop Profit Desk</a>, an offline app, no subscription.</p>
+      </aside>
+    </div>
+  </div>
+
+  <section class="text" aria-labelledby="howTitle">
+    <h2 id="howTitle">The Etsy fees on every sale</h2>
+    <p>These are the fees Etsy takes when you sell an item. They come out of your payment account automatically, so you never pay them by card unless your balance runs short.</p>
+    <div class="fee-defs">
+      <div><span class="rate">$0.20 per item</span><h3>Listing fee</h3><p>Charged when you publish a listing, and again each time an item from a multi-quantity listing sells (Etsy renews it for you). Listings also renew every 4 months.</p></div>
+      <div><span class="rate">6.5%</span><h3>Transaction fee</h3><p>Taken from the item price plus the shipping and gift wrap you charge. For US sellers it isn't charged on sales tax.</p></div>
+      <div><span class="rate">3% + $0.25 per order</span><h3>Payment processing fee</h3><p>What it costs to take the buyer's card or PayPal payment. Charged on the whole order, including shipping and sales tax. The rate depends on where your bank account is.</p></div>
+      <div><span class="rate">15% or 12%, max $100</span><h3>Offsite Ads fee</h3><p>Only when a buyer found you through an Etsy ad on another site and ordered within 30 days. 12% applies once your shop passes $10,000 in yearly sales.</p></div>
+    </div>
+    <p style="margin-top:14px">Some sellers outside the US also pay a <b>regulatory operating fee</b>, a small percentage of the item price plus shipping. Etsy Ads (ads shown on Etsy itself) are a daily budget you choose, not a per-sale fee, so they aren't in this calculator.</p>
+  </section>
+
+  <section class="text faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Questions sellers ask</h2>
+
+    <h3>Does Etsy take fees on shipping?</h3>
+    <p>Yes. The 6.5% transaction fee and the 3% payment processing fee are both charged on the shipping you charge the buyer, not just the item price. Offsite Ads fees are charged on shipping too. That is why free shipping with the cost built into the price costs you about the same in fees as charging shipping separately.</p>
+
+    <h3>What is the Offsite Ads fee?</h3>
+    <p>Etsy advertises listings on sites like Google, Instagram and Pinterest. If a buyer clicks one of those ads and buys from your shop within 30 days, Etsy charges an Offsite Ads fee of 15% of the order (items plus shipping). Shops that have made $10,000 or more in sales over the past 365 days pay 12% instead, and can't opt out. The fee is capped at $100 per order. You only pay it on orders that came from an ad.</p>
+
+    <h3>How much does Etsy take from a $20 sale?</h3>
+    <p>For a US seller, a $20 item with free shipping costs $0.20 listing fee, $1.30 transaction fee (6.5%) and $0.85 payment processing fee (3% + $0.25), so $2.35 in total and you keep $17.65. If sales tax was added to the order, the processing fee is a little higher, because it is charged on the tax as well. If the sale came from an Offsite Ad, add $3.00 (15%).</p>
+
+    <h3>Is the $0.20 listing fee charged again when an item sells?</h3>
+    <p>You pay $0.20 when you publish a listing. If the listing has more than one in stock, Etsy renews it automatically for $0.20 after each item sells, so selling 3 of an item from one order costs 3 × $0.20. This calculator counts $0.20 for every item sold, which matches what most sellers see on their statement.</p>
+
+    <h3>Do discounts and coupons lower my Etsy fees?</h3>
+    <p>Yes. Transaction, processing and Offsite Ads fees are charged on what the buyer actually pays, so a discount lowers them. The listing fee stays $0.20 per item. A discount still lowers your profit much more than it lowers your fees, so check the result before running a sale.</p>
+
+    <h3>Are these rates right if I don't sell from the US?</h3>
+    <p>This calculator uses the rates for sellers whose bank account is in the United States. The listing fee and the 6.5% transaction fee are the same everywhere, but payment processing fees depend on where your bank account is (for example 4% + £0.20 in the UK and 4% + €0.30 in most of the EU), and sellers in some countries also pay a regulatory operating fee. Check etsy.com/legal/fees for your country.</p>
+
+    <aside class="cta" style="margin-top:24px">
+      <p>Want these numbers for every order without retyping them? <a href="https://paperdigitaltrailco.etsy.com/listing/4641627861/profit-tracker-app-for-etsy-sellers-etsy">Shop Profit Desk</a> imports your Etsy sales CSV and shows fees, costs and profit by month. It runs offline in your browser, with no subscription.</p>
+    </aside>
+  </section>
+</main>
+
+<a class="peek" id="peek" href="#resTitle"><span>Fees <b id="pFees">$0.00</b> · Profit <b id="pProfit">$0.00</b></span><em>See breakdown ↓</em></a>
+
+<footer>
+  <p>Not affiliated with Etsy, Inc. "Etsy" is a trademark of Etsy, Inc., used here only to describe what this calculator is for.</p>
+  <p>Fee rates checked December 2026; always confirm at <a href="https://www.etsy.com/legal/fees" rel="nofollow">etsy.com/legal/fees</a>. Results are estimates; your Etsy payment account is the official record.</p>
+  <p>Made by PaperDigitalTrailCo.</p>
+</footer>
+</div>
+
+<!-- Fee math: copied from Shop Profit Desk (apps/etsy-profit/src/logic.js) so both give the same numbers. -->
+<script id="fee-math">
+(function (root) {
+  'use strict';
+  const FEE_DEFAULTS = {
+    listing: 0.20,
+    transactionPct: 6.5,
+    processingPct: 3.0,
+    processingFixed: 0.25,
+    regulatoryPct: 0,
+    offsitePct: 15,
+    offsiteCap: 100
+  };
+  function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+  function pct(n) { return Number(n) / 100; }
+  function safeNum(n) { const v = Number(n); return Number.isFinite(v) ? v : 0; }
+
+  function normFees(fees) {
+    const out = {};
+    for (const k of Object.keys(FEE_DEFAULTS)) {
+      const raw = fees ? fees[k] : undefined;
+      const n = raw === '' || raw == null ? NaN : Number(raw);
+      out[k] = Number.isFinite(n) && n >= 0 ? n : FEE_DEFAULTS[k];
+    }
+    return out;
+  }
+  function lineCore(sale, f, isFirst, taxFallback) {
+    const price = safeNum(sale.price);
+    const qty = Math.max(0, Math.floor(safeNum(sale.qty)));
+    const discount = Math.max(0, safeNum(sale.discount));
+    const shipping = Math.max(0, safeNum(sale.shipping));
+    const hasTax = sale.salesTax != null && sale.salesTax !== '';
+    const salesTax = hasTax ? Math.max(0, safeNum(sale.salesTax)) : (isFirst ? Math.max(0, safeNum(taxFallback)) : 0);
+    const itemsTotal = round2(Math.max(0, price * qty - discount));
+    const base = round2(itemsTotal + shipping);
+    return {
+      qty, shipping, discount, salesTax, itemsTotal, base,
+      listingFee: round2(f.listing * qty),
+      transactionFee: round2(base * pct(f.transactionPct)),
+      processingVar: (base + salesTax) * pct(f.processingPct),
+      regulatoryFee: round2(base * pct(f.regulatoryPct))
+    };
+  }
+  function finishLine(core, fixed, offsiteFee) {
+    const processingFee = round2(core.processingVar + fixed);
+    const offsiteAdsFee = round2(offsiteFee);
+    const etsyFees = round2(core.listingFee + core.transactionFee + processingFee + core.regulatoryFee + offsiteAdsFee);
+    return {
+      itemsTotal: core.itemsTotal, shipping: core.shipping, discount: core.discount, base: core.base,
+      listingFee: core.listingFee, transactionFee: core.transactionFee, processingFee,
+      regulatoryFee: core.regulatoryFee, offsiteAdsFee, etsyFees,
+      netReceived: round2(core.base - etsyFees), salesTax: core.salesTax
+    };
+  }
+  function calcLineFees(sale, fees, orderSalesTax, isFirstLineOfOrder) {
+    const f = normFees(fees);
+    const first = isFirstLineOfOrder !== false;
+    const core = lineCore(sale || {}, f, first, orderSalesTax);
+    const fixed = first && core.base + core.salesTax > 0 ? f.processingFixed : 0;
+    const offsite = sale && sale.offsiteAds && core.base > 0 ? Math.min(round2(core.base * pct(f.offsitePct)), f.offsiteCap) : 0;
+    return finishLine(core, fixed, offsite);
+  }
+
+  // One order. Costs follow the app: product cost = unit cost x qty (rounded), other costs as expenses.
+  // input: { price, qty, shipping, discount (dollars), salesTax, materials, packaging, postage, offsiteAds, offsitePct }
+  function calcOrder(input) {
+    const sale = {
+      price: safeNum(input.price), qty: input.qty, shipping: safeNum(input.shipping),
+      discount: safeNum(input.discount), salesTax: safeNum(input.salesTax), offsiteAds: !!input.offsiteAds
+    };
+    const fees = { offsitePct: input.offsitePct != null ? input.offsitePct : FEE_DEFAULTS.offsitePct };
+    const line = calcLineFees(sale, fees, 0, true);
+    const qty = Math.max(0, Math.floor(safeNum(input.qty)));
+    const productCost = round2(Math.max(0, safeNum(input.materials)) * qty);
+    const expenseTotal = round2(round2(0 + safeNum(input.packaging)) + safeNum(input.postage));
+    const costs = round2(productCost + expenseTotal);
+    const profit = round2(line.netReceived - costs);
+    const margin = line.base > 0 ? profit / line.base : 0;
+    return Object.assign({}, line, { productCost, expenseTotal, costs, profit, margin });
+  }
+
+  // Smallest item price (whole cents) whose margin reaches `target` (a fraction). Discount may be a % of items.
+  function priceForMargin(input, target, discountPct) {
+    const at = (p) => {
+      const d = discountPct != null ? round2(p * Math.max(0, Math.floor(safeNum(input.qty))) * discountPct / 100) : input.discount;
+      return calcOrder(Object.assign({}, input, { price: p, discount: d }));
+    };
+    if (!(Math.max(0, Math.floor(safeNum(input.qty))) > 0)) return null;
+    let hi = 100000;
+    if (at(hi).margin < target) return null;
+    let loC = 0, hiC = Math.round(hi * 100);
+    while (hiC - loC > 1) {
+      const mid = Math.floor((loC + hiC) / 2);
+      if (at(mid / 100).margin >= target) hiC = mid; else loC = mid;
+    }
+    const price = hiC / 100;
+    return { price, result: at(price) };
+  }
+
+  root.FeeMath = { FEE_DEFAULTS, round2, calcLineFees, calcOrder, priceForMargin };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+(function () {
+  'use strict';
+  const M = window.FeeMath;
+  const $ = (id) => document.getElementById(id);
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const money = (n) => usd.format(n);
+  const pctFmt = (x) => (Math.round(x * 1000) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  function num(id) {
+    const v = parseFloat(String($(id).value).replace(/[$,\s%]/g, ''));
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+  function readInput() {
+    const qtyRaw = parseFloat(String($('qty').value).replace(/[,\s]/g, ''));
+    const qty = Number.isFinite(qtyRaw) && qtyRaw > 0 ? Math.floor(qtyRaw) : 0;
+    const price = num('price');
+    const pctMode = $('discUnit').value === 'pct';
+    const discRaw = num('discount');
+    const discPct = pctMode ? Math.min(100, discRaw) : null;
+    const discount = pctMode ? M.round2(price * qty * discPct / 100) : discRaw;
+    const offsiteAds = $('offsite').checked;
+    const rate = document.querySelector('input[name=offrate]:checked');
+    return {
+      input: { price, qty, shipping: num('shipping'), discount, salesTax: num('tax'), materials: num('materials'),
+        packaging: num('packaging'), postage: num('postage'), offsiteAds, offsitePct: rate ? Number(rate.value) : 15 },
+      discPct
+    };
+  }
+  function row(label, value, note, cls) {
+    const li = document.createElement('li'); if (cls) li.className = cls;
+    const s = document.createElement('span'); s.textContent = label;
+    if (note) { const sm = document.createElement('small'); sm.textContent = note; s.appendChild(sm); }
+    const b = document.createElement('b'); b.textContent = value;
+    li.append(s, b); return li;
+  }
+  function render() {
+    const { input, discPct } = readInput();
+    const r = M.calcOrder(input);
+    $('oBase').textContent = money(r.base);
+    const rows = $('feeRows'); rows.textContent = '';
+    rows.append(row('Listing fee', '−' + money(r.listingFee), r.listingFee > 0 ? `$0.20 × ${Math.floor(input.qty)} item${input.qty === 1 ? '' : 's'}` : ''));
+    rows.append(row('Transaction fee', '−' + money(r.transactionFee), '6.5% of items + shipping'));
+    rows.append(row('Payment processing', '−' + money(r.processingFee), r.salesTax > 0 ? '3% of order + tax, plus $0.25' : '3% of order, plus $0.25'));
+    if (r.regulatoryFee > 0) rows.append(row('Regulatory operating fee', '−' + money(r.regulatoryFee)));
+    if (input.offsiteAds) {
+      const capped = r.base > 0 && M.round2(r.base * input.offsitePct / 100) > 100;
+      rows.append(row('Offsite Ads fee', '−' + money(r.offsiteAdsFee), capped ? `${input.offsitePct}% of order, capped at $100` : `${input.offsitePct}% of items + shipping`));
+    }
+    rows.append(row('Total Etsy fees', '−' + money(r.etsyFees), '', 'sum'));
+    $('pFees').textContent = money(r.etsyFees);
+    $('pProfit').textContent = money(r.profit);
+    $('oKeep').textContent = money(r.netReceived);
+    $('oProfit').textContent = money(r.profit);
+    $('oMargin').textContent = r.base > 0 ? pctFmt(r.margin) : '—';
+    $('oFeePct').textContent = r.base > 0 ? pctFmt(r.etsyFees / r.base) : '—';
+    $('profitBox').classList.toggle('neg', r.profit < 0);
+    $('marginBox').classList.toggle('neg', r.profit < 0);
+    $('costLine').textContent = r.costs > 0
+      ? `Your costs: ${money(r.costs)} (materials ${money(r.productCost)}, packaging and postage ${money(r.expenseTotal)}). Profit = what you keep minus your costs.`
+      : 'Add your costs on the left to see your real profit.';
+
+    const t = parseFloat(String($('target').value).replace(/[%\s,]/g, ''));
+    const out = $('revOut');
+    if (!Number.isFinite(t) || t < 0 || t >= 100) { out.textContent = 'Enter a margin between 0 and 99%.'; return; }
+    if (!(input.qty > 0)) { out.textContent = 'Enter a quantity of at least 1.'; return; }
+    const ans = M.priceForMargin(input, t / 100, discPct);
+    if (!ans) { out.textContent = `A ${t}% margin isn't possible with these fees and costs; Etsy's percentage fees alone take more than that.`; return; }
+    out.innerHTML = '';
+    const lead = document.createElement('span'); lead.textContent = 'Set the item price to ';
+    const b = document.createElement('b'); b.textContent = money(ans.price);
+    const tail = document.createElement('span');
+    tail.textContent = ` (keeping your shipping, discount and costs as entered). That gives ${money(ans.result.profit)} profit, a ${pctFmt(ans.result.margin)} margin.`;
+    out.append(lead, b, tail);
+  }
+  function syncOffsite() {
+    const on = $('offsite').checked;
+    $('rates').setAttribute('aria-disabled', on ? 'false' : 'true');
+    document.querySelectorAll('input[name=offrate]').forEach((el) => { el.disabled = !on; });
+  }
+  $('discUnit').addEventListener('change', () => { $('discSym').textContent = $('discUnit').value === 'pct' ? '%' : '$'; render(); });
+  $('offsite').addEventListener('change', () => { syncOffsite(); render(); });
+  document.querySelectorAll('input').forEach((el) => el.addEventListener('input', render));
+  document.querySelectorAll('input[name=offrate]').forEach((el) => el.addEventListener('change', render));
+  if ('IntersectionObserver' in window) {
+    const peek = $('peek'); const seen = new Set();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      peek.classList.toggle('hide', seen.size > 0);
+    });
+    io.observe(document.querySelector('.results')); io.observe(document.querySelector('.hero'));
+    document.querySelectorAll('section.text').forEach((el) => io.observe(el));
+    io.observe(document.querySelector('footer'));
+  }
+  syncOffsite(); render();
+})();
+</script>
+</body>
+</html>
