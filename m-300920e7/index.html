@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="robots" content="noindex">
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Micro Wedding Budget Tracker</title>
 <style>
@@ -1939,7 +1938,8 @@ window.APP_FLAVOR = 'micro';
   window.__loadSample = function () {
     const current = store.get().settings || {};
     const sample = ED.sample ? ED.sample(todayISO()) : window.WEDDING_SAMPLE();
-    if (BUDGET) { sample.guests = []; sample.tasks = []; }
+    // budget editions hide guests and the checklist; keep the starter checklist so a backup restores fully in the planner
+    if (BUDGET) { sample.guests = []; sample.tasks = L.defaultTasks(); }
     store.replace(Object.assign({}, sample, {
       settings: Object.assign({}, sample.settings, {
         colorway: current.colorway || sample.settings.colorway,
@@ -2310,7 +2310,9 @@ window.APP_FLAVOR = 'micro';
           h('h2', null, W.promptTitle),
           h('p', { class: 'muted' }, W.datePrompt),
           h('button', { class: 'btn primary', onclick: openWeddingModal }, 'Set the date')
-        ));
+        ),
+        // cost per guest does not depend on the date, so it shows before one is set
+        ED.perGuest ? h('div', { class: 'hero-foot' }, perGuestFact(state)) : null);
     }
 
     const big = cd.kind === 'today' ? 'It\u2019s today!' : cd.kind === 'past' ? 'Married' : String(cd.days);

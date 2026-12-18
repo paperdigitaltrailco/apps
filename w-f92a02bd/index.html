@@ -1933,7 +1933,8 @@ input.search { flex: 1 1 190px; max-width: 300px; min-width: 0; }
   window.__loadSample = function () {
     const current = store.get().settings || {};
     const sample = ED.sample ? ED.sample(todayISO()) : window.WEDDING_SAMPLE();
-    if (BUDGET) { sample.guests = []; sample.tasks = []; }
+    // budget editions hide guests and the checklist; keep the starter checklist so a backup restores fully in the planner
+    if (BUDGET) { sample.guests = []; sample.tasks = L.defaultTasks(); }
     store.replace(Object.assign({}, sample, {
       settings: Object.assign({}, sample.settings, {
         colorway: current.colorway || sample.settings.colorway,
@@ -2304,7 +2305,9 @@ input.search { flex: 1 1 190px; max-width: 300px; min-width: 0; }
           h('h2', null, W.promptTitle),
           h('p', { class: 'muted' }, W.datePrompt),
           h('button', { class: 'btn primary', onclick: openWeddingModal }, 'Set the date')
-        ));
+        ),
+        // cost per guest does not depend on the date, so it shows before one is set
+        ED.perGuest ? h('div', { class: 'hero-foot' }, perGuestFact(state)) : null);
     }
 
     const big = cd.kind === 'today' ? 'It\u2019s today!' : cd.kind === 'past' ? 'Married' : String(cd.days);

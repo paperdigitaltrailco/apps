@@ -74,4 +74,17 @@ for (const [c, target, dp] of [[cases[1], 0.4, null], [cases[3], 0.5, null], [ca
   pass++;
 }
 assert.strictEqual(Page.priceForMargin(cases[1], 0.95, null), null, 'impossible margin should return null');
+// Review cases: cent rounding makes margin wobble, very high targets need more than $100,000, and shipping alone can qualify.
+{
+  const bare = { price: 0, qty: 1, shipping: 0, discount: 0, salesTax: 0, materials: 0, packaging: 0, postage: 0, offsiteAds: false };
+  const r37 = Page.priceForMargin(bare, 0.37, null);
+  assert.ok(r37.result.margin >= 0.37 && r37.price <= 0.83, `37% should be met at $0.83 or less, got $${r37.price}`);
+  for (let c = 1; c < Math.round(r37.price * 100); c++) assert.ok(Page.calcOrder({ ...bare, price: c / 100 }).margin < 0.37, `$${c / 100} also qualifies`);
+  const high = Page.priceForMargin(bare, 0.904996, null);
+  assert.ok(high && high.result.margin >= 0.904996, 'a reachable high target was called impossible');
+  const ship = Page.priceForMargin({ ...bare, shipping: 10 }, 0.5, null);
+  assert.strictEqual(ship.price, 0, 'shipping alone reaches 50%');
+  console.log(`ok  reverse edge cases: 37% at $${r37.price.toFixed(2)}, 90.4996% at $${high.price.toFixed(2)}, $10 shipping 50% at $0.00`);
+  pass++;
+}
 console.log(`\n${pass} checks passed; page math matches ${path.relative(process.cwd(), logicPath)} to the cent.`);

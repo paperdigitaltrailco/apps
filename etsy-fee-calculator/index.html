@@ -49,7 +49,7 @@
     {
       "@type": "Question",
       "name": "What is the Offsite Ads fee?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Etsy advertises listings on sites like Google, Instagram and Pinterest. If a buyer clicks one of those ads and buys from your shop within 30 days, Etsy charges an Offsite Ads fee of 15% of the order (items plus shipping). Shops that have made $10,000 or more in sales over the past 365 days pay 12% instead, and can't opt out. The fee is capped at $100 per order. You only pay it on orders that came from an ad." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Etsy advertises listings on sites like Google, Instagram and Pinterest. If a buyer clicks one of those ads and buys from your shop within 30 days, Etsy charges an Offsite Ads fee of 15% of the order (items plus shipping). Once a shop makes $10,000 or more in sales in a 365-day period, it pays 12% instead, can't opt out, and keeps the 12% rate even if sales later drop. The fee is capped at $100 per order. You only pay it on orders that came from an ad." }
     },
     {
       "@type": "Question",
@@ -64,7 +64,7 @@
     {
       "@type": "Question",
       "name": "Do discounts and coupons lower my Etsy fees?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Transaction, processing and Offsite Ads fees are charged on what the buyer actually pays, so a discount lowers them. The listing fee stays $0.20 per item. A discount still lowers your profit much more than it lowers your fees, so check the result before running a sale." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, when you fund the discount. Transaction, processing and Offsite Ads fees are charged on what the buyer actually pays, so your own sales and coupons lower them. Coupons that Etsy pays for do not change your fees. The listing fee stays $0.20 per item. A discount still lowers your profit much more than it lowers your fees, so check the result before running a sale." }
     },
     {
       "@type": "Question",
@@ -325,7 +325,7 @@ footer p{margin:0 0 6px}
     <p>Yes. The 6.5% transaction fee and the 3% payment processing fee are both charged on the shipping you charge the buyer, not just the item price. Offsite Ads fees are charged on shipping too. That is why free shipping with the cost built into the price costs you about the same in fees as charging shipping separately.</p>
 
     <h3>What is the Offsite Ads fee?</h3>
-    <p>Etsy advertises listings on sites like Google, Instagram and Pinterest. If a buyer clicks one of those ads and buys from your shop within 30 days, Etsy charges an Offsite Ads fee of 15% of the order (items plus shipping). Shops that have made $10,000 or more in sales over the past 365 days pay 12% instead, and can't opt out. The fee is capped at $100 per order. You only pay it on orders that came from an ad.</p>
+    <p>Etsy advertises listings on sites like Google, Instagram and Pinterest. If a buyer clicks one of those ads and buys from your shop within 30 days, Etsy charges an Offsite Ads fee of 15% of the order (items plus shipping). Once a shop makes $10,000 or more in sales in a 365-day period, it pays 12% instead, can't opt out, and keeps the 12% rate even if sales later drop. The fee is capped at $100 per order. You only pay it on orders that came from an ad.</p>
 
     <h3>How much does Etsy take from a $20 sale?</h3>
     <p>For a US seller, a $20 item with free shipping costs $0.20 listing fee, $1.30 transaction fee (6.5%) and $0.85 payment processing fee (3% + $0.25), so $2.35 in total and you keep $17.65. If sales tax was added to the order, the processing fee is a little higher, because it is charged on the tax as well. If the sale came from an Offsite Ad, add $3.00 (15%).</p>
@@ -334,7 +334,7 @@ footer p{margin:0 0 6px}
     <p>You pay $0.20 when you publish a listing. If the listing has more than one in stock, Etsy renews it automatically for $0.20 after each item sells, so selling 3 of an item from one order costs 3 × $0.20. This calculator counts $0.20 for every item sold, which matches what most sellers see on their statement.</p>
 
     <h3>Do discounts and coupons lower my Etsy fees?</h3>
-    <p>Yes. Transaction, processing and Offsite Ads fees are charged on what the buyer actually pays, so a discount lowers them. The listing fee stays $0.20 per item. A discount still lowers your profit much more than it lowers your fees, so check the result before running a sale.</p>
+    <p>Yes, when you fund the discount. Transaction, processing and Offsite Ads fees are charged on what the buyer actually pays, so your own sales and coupons lower them. Coupons that Etsy pays for do not change your fees. The listing fee stays $0.20 per item. A discount still lowers your profit much more than it lowers your fees, so check the result before running a sale.</p>
 
     <h3>Are these rates right if I don't sell from the US?</h3>
     <p>This calculator uses the rates for sellers whose bank account is in the United States. The listing fee and the 6.5% transaction fee are the same everywhere, but payment processing fees depend on where your bank account is (for example 4% + £0.20 in the UK and 4% + €0.30 in most of the EU), and sellers in some countries also pay a regulatory operating fee. Check etsy.com/legal/fees for your country.</p>
@@ -442,13 +442,18 @@ footer p{margin:0 0 6px}
       return calcOrder(Object.assign({}, input, { price: p, discount: d }));
     };
     if (!(Math.max(0, Math.floor(safeNum(input.qty))) > 0)) return null;
-    let hi = 100000;
-    if (at(hi).margin < target) return null;
-    let loC = 0, hiC = Math.round(hi * 100);
+    const ok = (c) => { const r = at(c / 100); return r.base > 0 && r.margin >= target; };
+    if (ok(0)) return { price: 0, result: at(0) }; // shipping alone can already reach the target
+    // margin keeps rising with price toward a ceiling below 100%; grow the search range until it qualifies
+    let hiC = 10000000; // $100,000
+    while (!ok(hiC)) { if (hiC >= 1000000000) return null; hiC *= 2; }
+    let loC = 0;
     while (hiC - loC > 1) {
       const mid = Math.floor((loC + hiC) / 2);
-      if (at(mid / 100).margin >= target) hiC = mid; else loC = mid;
+      if (ok(mid)) hiC = mid; else loC = mid;
     }
+    // cent rounding of fees makes margin wobble, so a slightly lower price can still qualify: check the cents below
+    for (let c = hiC - 1, stop = Math.max(1, hiC - 5000); c >= stop; c--) if (ok(c)) hiC = c;
     const price = hiC / 100;
     return { price, result: at(price) };
   }
@@ -524,6 +529,7 @@ footer p{margin:0 0 6px}
     if (!(input.qty > 0)) { out.textContent = 'Enter a quantity of at least 1.'; return; }
     const ans = M.priceForMargin(input, t / 100, discPct);
     if (!ans) { out.textContent = `A ${t}% margin isn't possible with these fees and costs; Etsy's percentage fees alone take more than that.`; return; }
+    if (ans.price === 0) { out.textContent = `The shipping you charge already reaches a ${t}% margin, so any item price does (at $0 the margin is ${pctFmt(ans.result.margin)}).`; return; }
     out.innerHTML = '';
     const lead = document.createElement('span'); lead.textContent = 'Set the item price to ';
     const b = document.createElement('b'); b.textContent = money(ans.price);

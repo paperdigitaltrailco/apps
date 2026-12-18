@@ -1357,7 +1357,8 @@ html[data-night="1"] .kpi.ye-profit label { color: var(--ink); }
       months,
       hasData: totals.salesCount > 0 || expenseCount > 0,
       yearToDate,
-      throughDate: yearToDate ? today : `${y}-12-31`,
+      // a sale or expense already entered with a later date this year is counted, so the label runs to it
+      throughDate: yearToDate ? (dates.length && dates[dates.length - 1] > today ? dates[dates.length - 1] : today) : `${y}-12-31`,
       firstDate: dates[0] || null,
       lastDate: dates[dates.length - 1] || null,
       grossItemSales,
@@ -2345,7 +2346,7 @@ html[data-night="1"] .kpi.ye-profit label { color: var(--ink); }
     const y = PL.yearSummary(state, year, today);
     const shop = state.settings.shopName || '';
     const longDate = (iso) => fmtDate(iso, { month: 'long', day: 'numeric', year: 'numeric' });
-    const covers = y.yearToDate ? `January 1 – ${longDate(today)} (year to date)` : `January 1 – December 31, ${year}`;
+    const covers = y.yearToDate ? `January 1 – ${longDate(y.throughDate)} (year to date)` : `January 1 – December 31, ${year}`;
 
     const yearSel = h('select', { class: 'inline month-select year-select', 'aria-label': 'Year', onchange: (e) => { ui.yeYear = Number(e.target.value); app.render(); } },
       years.map((yy) => h('option', { value: String(yy) }, String(yy))));
@@ -2359,16 +2360,19 @@ html[data-night="1"] .kpi.ye-profit label { color: var(--ink); }
       window.print();
       setTimeout(restore, 1000);
     };
-    const doCSV = () => {
-      const csv = PL.yearSummaryTables(y, shop).map((t) => Kit.toCSV(t.headers, t.rows)).join('\r\n\r\n');
-      download(`shop-profit-year-end-${year}.csv`, csv, 'text/csv');
-      toast(`Year-end summary for ${year} downloaded`);
+    // two files, one table each, so every CSV has a single header that spreadsheets and importers can read
+    const doCSV = (which) => {
+      const [summary, monthly] = PL.yearSummaryTables(y, shop);
+      const t = which === 'months' ? monthly : summary;
+      download(`shop-profit-year-end-${year}${which === 'months' ? '-by-month' : ''}.csv`, Kit.toCSV(t.headers, t.rows), 'text/csv');
+      toast(which === 'months' ? `Month-by-month table for ${year} downloaded` : `Year-end summary for ${year} downloaded`);
     };
 
     const head = h('div', { class: 'page-head' },
       h('div', null, h('h1', null, 'Year-end summary'), h('p', null, PL.SUMMARY_NOTE)),
       y.hasData ? h('div', { class: 'toolbar no-print' },
-        h('button', { class: 'btn', onclick: doCSV }, icon('download'), 'Download CSV'),
+        h('button', { class: 'btn', onclick: () => doCSV('summary') }, icon('download'), 'Summary CSV'),
+        h('button', { class: 'btn', onclick: () => doCSV('months') }, icon('download'), 'Monthly CSV'),
         h('button', { class: 'btn primary', onclick: doPrint }, icon('receipt'), 'Print / Save as PDF')) : null);
     const controls = h('div', { class: 'dash-controls no-print' }, monthsViewTabs(app), yearSel, h('span', { class: 'period-cap' }, y.hasData ? covers : ''));
 
