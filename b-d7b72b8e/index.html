@@ -423,6 +423,16 @@ input.search { flex: 1 1 190px; max-width: 300px; min-width: 0; }
   .guest-table .pill.rsvp { padding-left: 8px; padding-right: 8px; }
 }
 
+/* Budget editions: a calm pointer to the full planner (Settings card + one quiet line under Home). */
+.upgrade-card .code { font-family: var(--font-ui, inherit); letter-spacing: .04em; color: var(--ink); background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; }
+.upgrade-line { margin: 18px 2px 4px; line-height: 1.5; max-width: 72ch; }
+.upgrade-line b { color: var(--ink); font-weight: 600; letter-spacing: .03em; }
+.upgrade-line a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+[data-night="1"] .upgrade-line a { color: var(--ink); }
+
+/* Empty states: the call-to-action button sits on its own line, centred, not inline after the text. */
+.empty > .btn { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
+
 </style>
 </head>
 <body>
@@ -737,6 +747,12 @@ window.APP_EDITION = 'budget';
         sample ? h('button', { class: 'btn', onclick: async () => { if (await confirmDialog('Load the sample data? This replaces what is in the app now.', 'Load sample')) { onLoadSample(); toast('Sample data loaded'); } } }, 'Load sample data') : null,
         h('button', { class: 'btn danger', onclick: async () => { if (await confirmDialog('Erase everything and start over? This cannot be undone unless you have a backup.', 'Erase everything', true)) { store.reset(); toast('Everything erased'); } } }, icon('trash'), 'Erase everything')));
   }
+  function reviewCard(name) {
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Enjoying ' + name + '?')),
+      h('p', { class: 'muted small', style: { marginTop: 0 } }, 'This app is made by a tiny shop. If it helps you, a short review on Etsy makes a real difference. You will find it under You \u203a Purchases and reviews.'),
+      h('div', { class: 'toolbar' }, h('a', { class: 'btn', href: 'https://www.etsy.com/your/purchases', target: '_blank', rel: 'noopener' }, 'Leave a review on Etsy')));
+  }
   function backupReminder(store, days = 30) {
     const st = store.get(); const last = st._lastBackup;
     const hasData = st._savedAt;
@@ -747,9 +763,301 @@ window.APP_EDITION = 'budget';
   }
 
   window.Kit = { h, s, icon, money, pct, todayISO, parseISO, toISO, addDays, addMonths, daysBetween, fmtDate, monthKey, fmtMonth, uid, sum, round2, num,
-    createStore, download, pickFile, parseCSV, toCSV, toast, openModal, confirmDialog, formModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder,
+    createStore, download, pickFile, parseCSV, toCSV, toast, openModal, confirmDialog, formModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder, reviewCard,
     setCurrency: (c) => { CURRENCY = c || '$'; } };
 })();
+
+</script>
+<script>
+/* Edition configs for The Calm Wedding Planner family.
+   One data model, several products. Each product sets window.APP_EDITION ('budget') and optionally
+   window.APP_FLAVOR ('elopement' | 'destination' | 'micro') in its edition.js; nothing set = the full planner.
+   Every edition saves the same JSON shape, so any backup opens in The Calm Wedding Planner. */
+(function (global) {
+  'use strict';
+
+  const UPGRADE = {
+    url: 'https://www.etsy.com/listing/4641601484',
+    code: 'UPGRADE25',
+    text: 'Want guests and a checklist too? The Calm Wedding Planner opens your backup file, so nothing is retyped. Use code UPGRADE25 for 25% off.'
+  };
+
+  /* Wording shared by the full planner and the original budget edition (kept exactly as it was). */
+  const BASE_WORDS = {
+    heading: 'Your wedding',
+    intro: 'Plan it together, calmly — one screen at a time.',
+    setupTitle: 'Your wedding',
+    dateLabel: 'Wedding date',
+    promptTitle: 'Let us start with the date',
+    budgetIntro: 'What you have planned, what it will really cost, and what is already paid.',
+    vendorPlaceholder: 'Willow Creek Barn',
+    itemPlaceholder: 'Barn and ceremony lawn',
+    categoryPlaceholder: 'Late-night snacks',
+    currencyHint: 'For example $, € or £. Everything follows this symbol.',
+    guestLabel: 'Guest target',
+    guestHint: 'A number to aim for, including plus-ones.',
+    budgetScope: 'for the whole wedding',
+    currencyNote: 'For example $, € or £.'
+  };
+
+  /* ---------- sample helpers (dates relative to today, so countdowns never go stale) ---------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function shift(today, days) {
+    const [y, m, d] = today.split('-').map(Number);
+    return iso(new Date(y, m - 1, d + Number(days)));
+  }
+  function cats(rows) { return rows.map(([name, planned], i) => ({ id: 'cat_' + (i + 1), name, planned })); }
+  function exps(rows) {
+    return rows.map(([id, cat, vendor, item, estimate, cost, status, notes]) => ({
+      id, categoryId: 'cat_' + cat, vendor, item, estimate, cost, status, notes: notes || ''
+    }));
+  }
+  function pays(today, rows) {
+    return rows.map(([id, expenseId, label, amount, dueOffset, paidOffset]) => ({
+      id, expenseId, label, amount, due: shift(today, dueOffset), paidOn: paidOffset === null ? null : shift(today, paidOffset)
+    }));
+  }
+  function state(settings, categories, expenses, payments) {
+    /* guests and tasks stay empty in a budget-edition sample, the same as the Wedding Budget Tracker sample. */
+    return { settings: Object.assign({ night: false, currency: '$', guestTarget: 0 }, settings), categories, expenses, payments, guests: [], tasks: [] };
+  }
+
+  /* ---------- Elopement ---------- */
+  const ELOPEMENT_CATEGORIES = [
+    'Photographer', 'Officiant & permits', 'Attire & beauty', 'Travel & lodging', 'Flowers',
+    'Rings', 'Celebration dinner', 'Experiences & activities', 'Keepsakes & announcements', 'Other'
+  ];
+  function elopementSample(today) {
+    return state(
+      { colorway: 'terracotta', partner1: 'Nora', partner2: 'Eli', weddingDate: shift(today, 150), totalBudget: 10500 },
+      cats([['Photographer', 3200], ['Officiant & permits', 650], ['Attire & beauty', 1500], ['Travel & lodging', 2200],
+        ['Flowers', 300], ['Rings', 1200], ['Celebration dinner', 450], ['Experiences & activities', 400],
+        ['Keepsakes & announcements', 250], ['Other', 250]]),
+      exps([
+        ['e1', 1, 'Ridgeline Elopement Co.', 'Sunrise to golden hour, two locations', 3200, 3100, 'booked', 'Includes a location-scouting call and an online gallery.'],
+        ['e2', 2, 'Juniper Ceremonies', 'Officiant, vow help and witness signing', 380, 380, 'booked'],
+        ['e3', 2, 'County clerk', 'Marriage license', 85, 85, 'booked', 'Pick up within 60 days of the date.'],
+        ['e4', 2, 'Pine Hollow Park Office', 'Ceremony site permit', 150, null, 'quoted', 'Apply at least 60 days ahead.'],
+        ['e5', 3, 'Wildflower Bridal', 'Flowing chiffon dress', 940, 940, 'booked'],
+        ['e6', 3, 'Heritage Tailor', 'Wool suit and alterations', 460, null, 'quoted'],
+        ['e7', 3, 'Glow on Location', 'Hair and makeup at the cabin', 260, null, 'idea'],
+        ['e8', 4, 'Aspen Ridge Cabin', 'Three nights, cabin with a hot tub', 1180, 1180, 'booked'],
+        ['e9', 4, 'Flights for two', 'Return tickets, one checked bag each', 620, 620, 'booked'],
+        ['e10', 4, 'Mountain Car Rental', 'All-wheel-drive car, five days', 290, null, 'quoted'],
+        ['e11', 5, 'Meadow & Moss', 'Wild bouquet and buttonhole', 220, null, 'quoted'],
+        ['e12', 6, 'Forge & Fern', 'Two hammered gold bands', 1150, 1150, 'booked'],
+        ['e13', 7, 'The Lantern Room', 'Tasting menu and wine for two', 390, null, 'quoted'],
+        ['e14', 8, 'Trailhead Guides', 'Guided sunrise hike to the overlook', 180, null, 'idea'],
+        ['e15', 9, 'Paper Finch Studio', '“We eloped!” announcement cards', 160, null, 'quoted']
+      ]),
+      pays(today, [
+        ['pm1', 'e1', 'Retainer', 1000, -95, -95],
+        ['pm2', 'e1', 'Final balance', 2100, 120, null],
+        ['pm3', 'e2', 'Deposit', 100, -60, -60],
+        ['pm4', 'e2', 'Balance', 280, 140, null],
+        ['pm5', 'e3', 'License fee', 85, 110, null],
+        ['pm6', 'e5', 'Deposit', 470, -40, -40],
+        ['pm7', 'e5', 'Balance on collection', 470, 25, null],
+        ['pm8', 'e8', 'Deposit', 400, -70, -70],
+        ['pm9', 'e8', 'Balance', 780, -3, null],
+        ['pm10', 'e9', 'Paid in full', 620, -30, -30],
+        ['pm11', 'e12', 'Deposit', 575, -50, -50],
+        ['pm12', 'e12', 'On collection', 575, 60, null],
+        ['pm13', 'e4', 'Permit fee', 150, 18, null],
+        ['pm14', 'e13', 'Dinner deposit', 100, 9, null]
+      ])
+    );
+  }
+
+  /* ---------- Destination wedding ---------- */
+  const DESTINATION_CATEGORIES = [
+    'Venue & resort package', 'Travel for you two', 'Accommodation blocks', 'Guest welcome bags', 'Photo & video',
+    'Local vendors', 'Legal & paperwork', 'Welcome & farewell events', 'Attire & beauty', 'Rings',
+    'Transfers & transport', 'Other'
+  ];
+  function destinationSample(today) {
+    return state(
+      { colorway: 'dustyblue', partner1: 'Lucía', partner2: 'Ben', weddingDate: shift(today, 300), totalBudget: 34000 },
+      cats([['Venue & resort package', 12500], ['Travel for you two', 2200], ['Accommodation blocks', 2400], ['Guest welcome bags', 900],
+        ['Photo & video', 4200], ['Local vendors', 3400], ['Legal & paperwork', 650], ['Welcome & farewell events', 2600],
+        ['Attire & beauty', 2300], ['Rings', 1400], ['Transfers & transport', 900], ['Other', 450]]),
+      exps([
+        ['e1', 1, 'Casa Azul Resort', 'Beach ceremony, dinner for 60 and the terrace', 12500, 12200, 'booked', 'Package covers chairs, the arch, linens and an on-site coordinator.'],
+        ['e2', 1, 'Casa Azul Resort', 'Rain plan: covered palapa', 600, null, 'quoted'],
+        ['e3', 2, 'Flights for two', 'Return flights, extra legroom', 1480, 1480, 'booked'],
+        ['e4', 2, 'Casa Azul Resort', 'Suite upgrade, five nights', 650, null, 'quoted'],
+        ['e5', 3, 'Casa Azul Resort', 'Room block deposit, 20 rooms', 2000, 2000, 'booked', 'Refunded 90 days out if guests book the rooms.'],
+        ['e6', 4, 'Tidewater Goods', 'Bags for 60: sunscreen, snacks and a map', 840, null, 'quoted'],
+        ['e7', 5, 'Salt & Light Photography', 'Two days: welcome night and the wedding', 3600, 3600, 'booked', 'Local photographer, no travel fee.'],
+        ['e8', 5, 'Coastline Films', 'Highlight film', 900, null, 'idea'],
+        ['e9', 6, 'Flor de Mar Florals', 'Arch, bouquets and table flowers', 1800, null, 'quoted'],
+        ['e10', 6, 'Marea Strings', 'Ceremony trio and cocktail hour', 950, 950, 'booked'],
+        ['e11', 6, 'Brisa Beauty', 'Hair and makeup for four', 620, null, 'quoted'],
+        ['e12', 7, 'Paperwork & Co.', 'Translations, apostilles and filing', 380, null, 'quoted'],
+        ['e13', 7, 'City hall at home', 'Legal ceremony before we fly', 120, 120, 'booked', 'Sign at home, celebrate on the beach.'],
+        ['e14', 8, 'La Palapa Beach Club', 'Welcome night tacos for 60', 1500, 1450, 'booked'],
+        ['e15', 8, 'Casa Azul Resort', 'Farewell brunch', 980, null, 'quoted'],
+        ['e16', 9, 'Atelier Rue', 'Lightweight crepe gown', 1650, 1650, 'booked'],
+        ['e17', 9, 'March & Co.', 'Linen suit', 480, 480, 'booked'],
+        ['e18', 10, 'Ferro & Flint', 'Two platinum bands', 1350, null, 'quoted'],
+        ['e19', 11, 'Sol Shuttles', 'Airport transfers for guests', 780, null, 'quoted'],
+        ['e20', 12, 'Marigold Mercantile', 'Fans, parasols and signage', 320, null, 'idea']
+      ]),
+      pays(today, [
+        ['pm1', 'e1', 'Deposit', 3000, -160, -160],
+        ['pm2', 'e1', 'Second payment', 4600, -5, null],
+        ['pm3', 'e1', 'Final balance', 4600, 240, null],
+        ['pm4', 'e3', 'Paid in full', 1480, -45, -45],
+        ['pm5', 'e5', 'Room block deposit', 2000, -150, -150],
+        ['pm6', 'e7', 'Retainer', 1200, -120, -120],
+        ['pm7', 'e7', 'Balance', 2400, 270, null],
+        ['pm8', 'e10', 'Deposit', 300, -30, -30],
+        ['pm9', 'e10', 'Balance', 650, 285, null],
+        ['pm10', 'e13', 'Filing fee', 120, 280, null],
+        ['pm11', 'e14', 'Deposit', 500, 14, null],
+        ['pm12', 'e14', 'Balance', 950, 290, null],
+        ['pm13', 'e16', 'Deposit', 825, -60, -60],
+        ['pm14', 'e16', 'Balance', 825, 40, null],
+        ['pm15', 'e17', 'Paid in full', 480, -15, -15],
+        ['pm16', 'e9', 'Deposit', 540, 22, null]
+      ])
+    );
+  }
+
+  /* ---------- Micro wedding ---------- */
+  const MICRO_CATEGORIES = [
+    'Venue or restaurant', 'Catering per head', 'Drinks & bar', 'Photography', 'Attire & beauty',
+    'Flowers & table decor', 'Cake & desserts', 'Rings', 'Invitations', 'Music', 'Officiant & license', 'Other'
+  ];
+  function microSample(today) {
+    return state(
+      { colorway: 'champagne', partner1: 'Priya', partner2: 'Jordan', weddingDate: shift(today, 200), totalBudget: 16000, guestTarget: 30 },
+      cats([['Venue or restaurant', 3500], ['Catering per head', 2900], ['Drinks & bar', 1300], ['Photography', 2400],
+        ['Attire & beauty', 1700], ['Flowers & table decor', 900], ['Cake & desserts', 350], ['Rings', 1300],
+        ['Invitations', 300], ['Music', 400], ['Officiant & license', 450], ['Other', 400]]),
+      exps([
+        ['e1', 1, 'The Olive Room', 'Private dining room, 5 pm to midnight', 3200, 3200, 'booked', 'Room hire, candles and a ceremony corner by the window.'],
+        ['e2', 2, 'The Olive Room', 'Four-course dinner, 30 guests at $92', 2760, 2760, 'booked'],
+        ['e3', 2, 'The Olive Room', 'Late-night bites for 30', 300, null, 'quoted'],
+        ['e4', 3, 'The Olive Room', 'Wine pairing and a signature cocktail', 1250, null, 'quoted'],
+        ['e5', 4, 'Small Hours Photo', 'Four hours, ceremony to first dance', 2200, 2200, 'booked'],
+        ['e6', 5, 'Atelier Rue', 'Tea-length dress', 1150, 1150, 'booked'],
+        ['e7', 5, 'March & Co.', 'Suit hire and shoes', 380, null, 'quoted'],
+        ['e8', 5, 'Bloom Beauty Bar', 'Hair and makeup for two', 240, null, 'idea'],
+        ['e9', 6, 'Stems & Stories', 'Bud vases for three long tables, bouquet', 820, null, 'quoted'],
+        ['e10', 7, 'Sugar & Sage Bakehouse', 'Two-tier cake and a dessert board', 340, null, 'quoted'],
+        ['e11', 8, 'Ferro & Flint', 'Two gold bands', 1250, 1250, 'booked'],
+        ['e12', 9, 'Paper Finch Studio', 'Invitations for 18 households', 260, 260, 'booked'],
+        ['e13', 10, 'Cedar Strings', 'Acoustic duo, two sets', 420, null, 'quoted'],
+        ['e14', 11, 'Juniper Ceremonies', 'Officiant and a short rehearsal', 380, 380, 'booked'],
+        ['e15', 11, 'County clerk', 'Marriage license', 75, 75, 'booked'],
+        ['e16', 12, 'Marigold Mercantile', 'Favors for 30', 210, null, 'idea']
+      ]),
+      pays(today, [
+        ['pm1', 'e1', 'Deposit', 1000, -110, -110],
+        ['pm2', 'e1', 'Balance', 2200, 185, null],
+        ['pm3', 'e2', 'Deposit', 690, -60, -60],
+        ['pm4', 'e2', 'Final balance', 2070, 190, null],
+        ['pm5', 'e5', 'Retainer', 600, -80, -80],
+        ['pm6', 'e5', 'Balance', 1600, 170, null],
+        ['pm7', 'e6', 'Deposit', 575, -45, -45],
+        ['pm8', 'e6', 'Balance', 575, -2, null],
+        ['pm9', 'e11', 'Paid in full', 1250, -25, -25],
+        ['pm10', 'e12', 'Paid in full', 260, -10, -10],
+        ['pm11', 'e14', 'Deposit', 100, -35, -35],
+        ['pm12', 'e14', 'Balance', 280, 160, null],
+        ['pm13', 'e15', 'License fee', 75, 150, null],
+        ['pm14', 'e9', 'Florist deposit', 200, 16, null]
+      ])
+    );
+  }
+
+  /* ---------- the editions ---------- */
+  const EDITIONS = {
+    full: {
+      id: 'full', budget: false, name: 'The Calm Wedding Planner', tagline: 'Plan it together, calmly', mark: 'W',
+      storageKey: 'wedding-v1', filePrefix: 'calm-wedding-planner', colorway: 'eucalyptus',
+      categories: null, sample: null, guestCount: false, perGuest: false, upgrade: false,
+      words: Object.assign({}, BASE_WORDS, {
+        datePrompt: 'Add your wedding date and the countdown, every payment and the whole checklist arrange themselves around it.',
+        dateHint: 'Every countdown and checklist date follows this.'
+      })
+    },
+    budget: {
+      id: 'budget', budget: true, name: 'Wedding Budget Tracker', tagline: 'Every cost and payment, counted', mark: 'B',
+      storageKey: 'wedding-budget-v1', filePrefix: 'wedding-budget-tracker', colorway: 'eucalyptus',
+      categories: null, sample: null, guestCount: false, perGuest: false, upgrade: true,
+      words: Object.assign({}, BASE_WORDS, {
+        datePrompt: 'Add your wedding date and your budget. The countdown and every payment date line up around it.',
+        dateHint: 'The countdown follows this.'
+      })
+    },
+    elopement: {
+      id: 'elopement', budget: true, name: 'Elopement Budget Tracker', tagline: 'Just the two of you, every cost counted', mark: 'E',
+      storageKey: 'elopement-budget-v1', filePrefix: 'elopement-budget-tracker', colorway: 'terracotta',
+      categories: ELOPEMENT_CATEGORIES, sample: elopementSample, guestCount: false, perGuest: false, upgrade: true,
+      words: Object.assign({}, BASE_WORDS, {
+        heading: 'Your elopement',
+        intro: 'Just the two of you. Every cost, permit and deposit in one calm place.',
+        setupTitle: 'Your elopement',
+        dateLabel: 'Elopement date',
+        promptTitle: 'Let us start with the date',
+        datePrompt: 'Add your elopement date and your budget. The countdown and every payment, from the permit to the photographer, line up around it.',
+        dateHint: 'The countdown follows this.',
+        budgetIntro: 'From the permit to the photographer: what you planned, what it will cost and what is paid.',
+        vendorPlaceholder: 'Ridgeline Elopement Co.',
+        itemPlaceholder: 'Sunrise session, two locations',
+        categoryPlaceholder: 'Hiking gear',
+        budgetScope: 'for the whole elopement'
+      })
+    },
+    destination: {
+      id: 'destination', budget: true, name: 'Destination Wedding Budget Tracker', tagline: 'Resort, travel and guests, all counted', mark: 'D',
+      storageKey: 'destination-budget-v1', filePrefix: 'destination-wedding-budget', colorway: 'dustyblue',
+      categories: DESTINATION_CATEGORIES, sample: destinationSample, guestCount: false, perGuest: false, upgrade: true,
+      words: Object.assign({}, BASE_WORDS, {
+        heading: 'Your destination wedding',
+        intro: 'The resort, the flights and the welcome bags, counted in one calm place.',
+        datePrompt: 'Add your wedding date and your budget. The countdown and every deposit, from the resort package to the flights, line up around it.',
+        dateHint: 'The countdown follows this.',
+        budgetIntro: 'Resort package, travel and local vendors: what you planned, what it will cost and what is paid.',
+        vendorPlaceholder: 'Casa Azul Resort',
+        itemPlaceholder: 'Beach ceremony and dinner package',
+        categoryPlaceholder: 'Rehearsal boat trip',
+        currencyHint: 'For example $, € or £. Paying vendors abroad? Use the currency you budget in.',
+        currencyNote: 'For example $, € or £. Paying vendors abroad? Use the currency you budget in.'
+      })
+    },
+    micro: {
+      id: 'micro', budget: true, name: 'Micro Wedding Budget Tracker', tagline: 'A small guest list, every cost counted', mark: 'M',
+      storageKey: 'micro-wedding-budget-v1', filePrefix: 'micro-wedding-budget', colorway: 'champagne',
+      categories: MICRO_CATEGORIES, sample: microSample, guestCount: true, perGuest: true, upgrade: true,
+      words: Object.assign({}, BASE_WORDS, {
+        heading: 'Your micro wedding',
+        intro: 'A small guest list and a big day. Every cost counted, per guest too.',
+        datePrompt: 'Add your date, your budget and your guest count. The countdown, every payment and your cost per guest line up around it.',
+        dateHint: 'The countdown follows this.',
+        budgetIntro: 'Venue, dinner per head and the rest: what you planned, what it will cost and what is paid.',
+        vendorPlaceholder: 'The Olive Room',
+        itemPlaceholder: 'Private dining room for 30',
+        categoryPlaceholder: 'Welcome drinks',
+        guestLabel: 'Guest count',
+        guestHint: 'Everyone, the two of you included. Used for the cost per guest.'
+      })
+    }
+  };
+
+  /* APP_EDITION 'budget' + APP_FLAVOR picks a budget flavor; anything unknown falls back safely. */
+  function resolve(edition, flavor) {
+    if (edition !== 'budget') return EDITIONS.full;
+    return EDITIONS[flavor] && EDITIONS[flavor].budget ? EDITIONS[flavor] : EDITIONS.budget;
+  }
+
+  const api = { EDITIONS, UPGRADE, resolve, ELOPEMENT_CATEGORIES, DESTINATION_CATEGORIES, MICRO_CATEGORIES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) global.WeddingEditions = api;
+})(typeof window !== 'undefined' ? window : null);
 
 </script>
 <script>
@@ -877,8 +1185,9 @@ window.APP_EDITION = 'budget';
   const MEALS = ['Chicken', 'Fish', 'Vegetarian', 'Kids'];
 
   /* ---------- default state ---------- */
-  function defaultCategories() {
-    return CATEGORY_NAMES.map((name, i) => ({ id: 'cat_' + (i + 1), name, planned: 0 }));
+  /* names: an edition's own category list (budget flavors); default = the full planner's 12. */
+  function defaultCategories(names) {
+    return (Array.isArray(names) && names.length ? names : CATEGORY_NAMES).map((name, i) => ({ id: 'cat_' + (i + 1), name, planned: 0 }));
   }
   function defaultTasks() {
     return TASK_LIBRARY.map((t, i) => ({ id: 'task_' + (i + 1), title: t.title, window: t.window, done: false, custom: false, due: null }));
@@ -886,14 +1195,18 @@ window.APP_EDITION = 'budget';
   function defaultSettings() {
     return { colorway: 'eucalyptus', night: false, currency: '$', partner1: '', partner2: '', weddingDate: '', totalBudget: 0, guestTarget: 0 };
   }
-  function defaultState() {
-    return { settings: defaultSettings(), categories: defaultCategories(), expenses: [], payments: [], guests: [], tasks: defaultTasks() };
+  /* opts (optional): { categories: [names], colorway } from an edition config. Same shape for every edition. */
+  function defaultState(opts) {
+    const o = opts || {};
+    const settings = defaultSettings();
+    if (o.colorway) settings.colorway = o.colorway;
+    return { settings, categories: defaultCategories(o.categories), expenses: [], payments: [], guests: [], tasks: defaultTasks() };
   }
 
   /* Fill anything missing (old or foreign backups) so no screen ever meets undefined. Mutates in place. */
-  function normalizeState(state) {
+  function normalizeState(state, opts) {
     if (!state || typeof state !== 'object') return state;
-    const def = defaultState();
+    const def = defaultState(opts);
     state.settings = Object.assign(def.settings, state.settings && typeof state.settings === 'object' ? state.settings : {});
     for (const key of ['categories', 'expenses', 'payments', 'guests', 'tasks']) {
       if (!Array.isArray(state[key])) state[key] = def[key];
@@ -1596,8 +1909,14 @@ window.APP_EDITION = 'budget';
   'use strict';
 
   const L = window.WeddingLogic;
-  /* Budget edition (Wedding Budget Tracker): same data model, no guests or checklist screens. */
-  const BUDGET = window.APP_EDITION === 'budget';
+  /* Editions (editions.js): the full planner, or a budget edition (Wedding Budget Tracker and its
+     elopement / destination / micro flavors). Same data model; budget editions hide guests and checklist. */
+  const ED = window.WeddingEditions.resolve(window.APP_EDITION, window.APP_FLAVOR);
+  const BUDGET = ED.budget;
+  const W = ED.words;
+  const STATE_OPTS = { categories: ED.categories, colorway: ED.colorway };
+  const SHOW_GUESTS = !BUDGET || ED.guestCount; /* micro weddings keep a guest count for the cost per guest */
+  const UP = window.WeddingEditions.UPGRADE;
   const {
     h, icon, money, fmtDate, todayISO, formModal, confirmDialog, toast, createStore, createApp,
     themeCard, backupCard, backupReminder, donutChart, progress, download, pickFile, pct, sum
@@ -1611,14 +1930,14 @@ window.APP_EDITION = 'budget';
     { id: 'terracotta', label: 'Terracotta', preview: '#b0674a' }
   ];
 
-  const store = createStore({ key: BUDGET ? 'wedding-budget-v1' : 'wedding-v1', version: 1, defaults: L.defaultState, migrate: (s) => s });
+  const store = createStore({ key: ED.storageKey, version: 1, defaults: () => L.defaultState(STATE_OPTS), migrate: (s) => s });
 
   let APP = null;
   const ui = { budgetFilter: 'all', guestQuery: '', guestRsvp: 'all' };
 
   window.__loadSample = function () {
     const current = store.get().settings || {};
-    const sample = window.WEDDING_SAMPLE();
+    const sample = ED.sample ? ED.sample(todayISO()) : window.WEDDING_SAMPLE();
     if (BUDGET) { sample.guests = []; sample.tasks = []; }
     store.replace(Object.assign({}, sample, {
       settings: Object.assign({}, sample.settings, {
@@ -1691,15 +2010,15 @@ window.APP_EDITION = 'budget';
   async function openWeddingModal() {
     const s = settings();
     const v = await formModal({
-      title: 'Your wedding',
+      title: W.setupTitle,
       submitLabel: 'Save',
       fields: [
         { name: 'partner1', label: 'First name', value: s.partner1 || '', half: true, placeholder: 'Maya' },
         { name: 'partner2', label: 'Second name', value: s.partner2 || '', half: true, placeholder: 'Sam' },
-        { name: 'weddingDate', label: 'Wedding date', type: 'date', value: s.weddingDate || '' },
+        { name: 'weddingDate', label: W.dateLabel, type: 'date', value: s.weddingDate || '' },
         { name: 'totalBudget', label: 'Total budget', type: 'money', value: s.totalBudget || '', half: true, min: 0 },
-        BUDGET ? null : { name: 'guestTarget', label: 'Guest target', type: 'number', value: s.guestTarget || '', half: true, min: 0 },
-        { name: 'currency', label: 'Currency symbol', value: s.currency || '$', hint: 'For example $, € or £. Everything follows this symbol.' }
+        SHOW_GUESTS ? { name: 'guestTarget', label: W.guestLabel, type: 'number', value: s.guestTarget || '', half: true, min: 0 } : null,
+        { name: 'currency', label: 'Currency symbol', value: s.currency || '$', hint: W.currencyHint }
       ].filter(Boolean)
     });
     if (!v) return;
@@ -1709,7 +2028,7 @@ window.APP_EDITION = 'budget';
         partner2: String(v.partner2 || '').trim(),
         weddingDate: String(v.weddingDate || ''),
         totalBudget: Math.max(0, Number(v.totalBudget) || 0),
-        guestTarget: BUDGET ? (st.settings.guestTarget || 0) : Math.max(0, Math.round(Number(v.guestTarget) || 0)),
+        guestTarget: SHOW_GUESTS ? Math.max(0, Math.round(Number(v.guestTarget) || 0)) : (st.settings.guestTarget || 0),
         currency: String(v.currency || '$').slice(0, 3) || '$'
       });
     });
@@ -1733,8 +2052,8 @@ window.APP_EDITION = 'budget';
         toast(removed ? 'Expense and ' + removed + (removed === 1 ? ' payment' : ' payments') + ' deleted' : 'Expense deleted');
       } : null,
       fields: [
-        { name: 'vendor', label: 'Vendor', value: e.vendor || '', required: true, half: true, placeholder: 'Willow Creek Barn' },
-        { name: 'item', label: 'What it covers', value: e.item || '', half: true, placeholder: 'Barn and ceremony lawn' },
+        { name: 'vendor', label: 'Vendor', value: e.vendor || '', required: true, half: true, placeholder: W.vendorPlaceholder },
+        { name: 'item', label: 'What it covers', value: e.item || '', half: true, placeholder: W.itemPlaceholder },
         { name: 'categoryId', label: 'Category', type: 'select', value: chosenCategory, options: cats },
         { name: 'estimate', label: 'Estimate', type: 'money', value: e.estimate == null ? '' : e.estimate, half: true, min: 0 },
         { name: 'cost', label: 'Agreed cost', type: 'money', value: e.cost == null ? '' : e.cost, half: true, min: 0, hint: 'Leave empty until the price is fixed.' },
@@ -1959,7 +2278,7 @@ window.APP_EDITION = 'budget';
         toast('Category deleted');
       } : null,
       fields: [
-        { name: 'name', label: 'Name', value: c.name || '', required: true, placeholder: 'Late-night snacks' },
+        { name: 'name', label: 'Name', value: c.name || '', required: true, placeholder: W.categoryPlaceholder },
         { name: 'planned', label: 'Planned amount', type: 'money', value: c.planned || '', min: 0, hint: 'What you hope to spend here.' }
       ]
     });
@@ -1980,15 +2299,15 @@ window.APP_EDITION = 'budget';
     const s = state.settings || {};
     const names = coupleNames(s);
     const head = h('div', { class: 'hero-top' },
-      h('span', { class: 'eyebrow' }, names || 'Your wedding'),
+      h('span', { class: 'eyebrow' }, names || W.heading),
       L.isISO(s.weddingDate) ? h('span', { class: 'pill accent' }, dateMedium(s.weddingDate)) : null
     );
 
     if (cd.kind === 'none') {
       return h('section', { class: 'card hero' }, head,
         h('div', { class: 'hero-prompt' },
-          h('h2', null, 'Let us start with the date'),
-          h('p', { class: 'muted' }, BUDGET ? 'Add your wedding date and your budget. The countdown and every payment date line up around it.' : 'Add your wedding date and the countdown, every payment and the whole checklist arrange themselves around it.'),
+          h('h2', null, W.promptTitle),
+          h('p', { class: 'muted' }, W.datePrompt),
           h('button', { class: 'btn primary', onclick: openWeddingModal }, 'Set the date')
         ));
     }
@@ -2004,7 +2323,7 @@ window.APP_EDITION = 'budget';
     const booked = BUDGET ? (state.expenses || []).filter((e) => e && e.status === 'booked').length : 0;
     const facts = BUDGET
       ? [
-        h('div', { class: 'hero-fact' },
+        ED.perGuest ? perGuestFact(state) : h('div', { class: 'hero-fact' },
           h('span', { class: 'eyebrow' }, 'Booked'),
           h('b', null, booked ? booked + (booked === 1 ? ' vendor' : ' vendors') : 'No vendors yet')
         ),
@@ -2035,6 +2354,36 @@ window.APP_EDITION = 'budget';
         ),
         facts
       ));
+  }
+
+  /* Micro wedding: what the day costs per guest, from the projected total and the guest count. */
+  function perGuestFact(state) {
+    const n = Math.round(Number(state.settings.guestTarget) || 0);
+    const projected = L.totals(state).projected;
+    return h('div', { class: 'hero-fact' },
+      h('span', { class: 'eyebrow' }, 'Per guest'),
+      h('b', null, n > 0 ? (projected > 0 ? money0(projected / n) + ' · ' + n + (n === 1 ? ' guest' : ' guests') : n + (n === 1 ? ' guest' : ' guests')) : 'Add a guest count')
+    );
+  }
+
+  /* Budget editions: a calm pointer to the full planner. Links are built here, never in the HTML. */
+  function upgradeLink(label) {
+    return h('a', { class: 'btn', href: UP.url, target: '_blank', rel: 'noopener' }, label);
+  }
+  function upgradeCard() {
+    return h('div', { class: 'card upgrade-card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Want guests and a checklist too?')),
+      h('p', { class: 'muted small', style: { marginTop: 0 } },
+        'The Calm Wedding Planner opens your backup file, so nothing is retyped. Use code ',
+        h('b', { class: 'code' }, UP.code), ' for 25% off.'),
+      h('div', { class: 'toolbar' }, upgradeLink('See The Calm Wedding Planner'))
+    );
+  }
+  function upgradeLine() {
+    return h('p', { class: 'muted small upgrade-line' },
+      'Want guests and a checklist too? The Calm Wedding Planner opens your backup file, so nothing is retyped. Use code ',
+      h('b', null, UP.code), ' for 25% off. ',
+      h('a', { href: UP.url, target: '_blank', rel: 'noopener' }, 'See it on Etsy'));
   }
 
   function moneySlices(state) {
@@ -2078,7 +2427,7 @@ window.APP_EDITION = 'budget';
         h('label', null, 'Total budget'),
         t.budget > 0 ? h('b', null, money0(t.budget)) : h('b', { class: 'soft' }, 'Not set'),
         t.budget > 0
-          ? h('small', null, 'for the whole wedding')
+          ? h('small', null, W.budgetScope)
           : h('button', { class: 'btn sm', style: { marginTop: '6px' }, onclick: openWeddingModal }, 'Set your budget')
       ),
       h('div', { class: 'kpi' },
@@ -2192,8 +2541,8 @@ window.APP_EDITION = 'budget';
       backupReminder(store),
       h('div', { class: 'page-head' },
         h('div', null,
-          h('h1', null, 'Your wedding'),
-          h('p', null, cd.kind === 'none' ? 'Plan it together, calmly — one screen at a time.' : (coupleNames(state.settings) ? coupleNames(state.settings) + ' · ' + dateMedium(state.settings.weddingDate) : dateMedium(state.settings.weddingDate)))
+          h('h1', null, W.heading),
+          h('p', null, cd.kind === 'none' ? W.intro : (coupleNames(state.settings) ? coupleNames(state.settings) + ' · ' + dateMedium(state.settings.weddingDate) : dateMedium(state.settings.weddingDate)))
         ),
         h('div', { class: 'toolbar' },
           BUDGET ? null : h('button', { class: 'btn', onclick: () => guestModal(null) }, icon('users'), 'Add guest'),
@@ -2204,7 +2553,8 @@ window.APP_EDITION = 'budget';
       h('div', { class: 'hero-grid' }, heroBlock(state, cd), moneyCard(state, t)),
       homeKpis(t),
       BUDGET ? comingCard(state, today) : h('div', { class: 'grid g2' }, comingCard(state, today), guestsCard(state)),
-      BUDGET ? null : nextCard(state, today)
+      BUDGET ? null : nextCard(state, today),
+      ED.upgrade ? upgradeLine() : null
     );
   }
 
@@ -2310,7 +2660,7 @@ window.APP_EDITION = 'budget';
       h('div', { class: 'page-head' },
         h('div', null,
           h('h1', null, 'Budget'),
-          h('p', null, 'What you have planned, what it will really cost, and what is already paid.')
+          h('p', null, W.budgetIntro)
         ),
         h('div', { class: 'toolbar' },
           h('button', { class: 'btn', onclick: () => categoryModal(null) }, icon('tag'), 'Add category'),
@@ -2640,27 +2990,27 @@ window.APP_EDITION = 'budget';
     }, attrs || {})));
     return h('section', { class: 'card' },
       h('div', { class: 'card-head' },
-        h('h2', null, 'Your wedding'),
+        h('h2', null, W.setupTitle),
         h('span', { class: 'muted small' }, 'Saved automatically')
       ),
       h('div', { class: 'settings-grid' },
         text('partner1', 'First name', { placeholder: 'Maya' }),
         text('partner2', 'Second name', { placeholder: 'Sam' }),
-        field('Wedding date', h('input', {
+        field(W.dateLabel, h('input', {
           class: 'inline', type: 'date', value: s.weddingDate || '', onchange: (e) => setSetting('weddingDate', e.target.value)
-        }), BUDGET ? 'The countdown follows this.' : 'Every countdown and checklist date follows this.'),
+        }), W.dateHint),
         field('Total budget', h('input', {
           class: 'inline', type: 'number', min: '0', step: '100', inputmode: 'decimal', value: s.totalBudget || '',
           onchange: (e) => setSetting('totalBudget', Math.max(0, Number(e.target.value) || 0))
         }), 'What you can spend in total.'),
-        BUDGET ? null : field('Guest target', h('input', {
+        SHOW_GUESTS ? field(W.guestLabel, h('input', {
           class: 'inline', type: 'number', min: '0', step: '1', inputmode: 'numeric', value: s.guestTarget || '',
           onchange: (e) => setSetting('guestTarget', Math.max(0, Math.round(Number(e.target.value) || 0)))
-        }), 'A number to aim for, including plus-ones.'),
+        }), W.guestHint) : null,
         field('Currency symbol', h('input', {
           class: 'inline', maxlength: '3', value: s.currency || '$',
           onchange: (e) => setSetting('currency', String(e.target.value || '$').slice(0, 3) || '$')
-        }), 'For example $, € or £.')
+        }), W.currencyNote)
       )
     );
   }
@@ -2678,13 +3028,14 @@ window.APP_EDITION = 'budget';
       settingsCard(state),
       h('div', { class: 'grid g2' },
         themeCard(store, COLORWAYS, (st) => st.settings, (st, patch) => { st.settings = Object.assign({}, st.settings, patch); }),
-        backupCard(store, { filePrefix: BUDGET ? 'wedding-budget-tracker' : 'calm-wedding-planner', sample: true, onLoadSample: window.__loadSample })
+        backupCard(store, { filePrefix: ED.filePrefix, sample: true, onLoadSample: window.__loadSample }), Kit.reviewCard(ED.name),
+        ED.upgrade ? upgradeCard() : null
       )
     );
   }
 
   /* ---------------- boot ---------------- */
-  const withNormalState = (render) => (ctx) => { L.normalizeState(ctx.state); return render(ctx); };
+  const withNormalState = (render) => (ctx) => { L.normalizeState(ctx.state, STATE_OPTS); return render(ctx); };
   const allScreens = [
     { id: 'home', label: 'Home', icon: 'home', render: withNormalState(renderHome) },
     { id: 'budget', label: 'Budget', icon: 'wallet', render: withNormalState(renderBudget) },
@@ -2696,9 +3047,9 @@ window.APP_EDITION = 'budget';
   const screens = BUDGET ? allScreens.filter((x) => x.id !== 'guests' && x.id !== 'checklist') : allScreens;
 
   APP = createApp({
-    name: BUDGET ? 'Wedding Budget Tracker' : 'The Calm Wedding Planner',
-    tagline: BUDGET ? 'Every cost and payment, counted' : 'Plan it together, calmly',
-    mark: BUDGET ? 'B' : 'W',
+    name: ED.name,
+    tagline: ED.tagline,
+    mark: ED.mark,
     screens,
     store,
     colorways: COLORWAYS,
