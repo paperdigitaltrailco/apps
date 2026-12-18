@@ -371,6 +371,121 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
 
 .shop-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 
+/* ---------- year-end summary (Months › Year-end summary) ---------- */
+.print-only { display: none; }
+.months-tabs button { white-space: nowrap; }
+.year-select { min-width: 96px; }
+.ye-range { font-size: 13px; color: var(--ink-2); margin: -4px 2px 12px; }
+.ye-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ye-kpis .kpi b { font-size: 26px; }
+.kpi.ye-profit { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.kpi.ye-profit label { color: var(--accent); }
+html[data-night="1"] .kpi.ye-profit label { color: var(--ink); }
+.kpi.ye-profit.loss { background: var(--bad-soft); border-color: transparent; }
+.kpi.ye-profit.loss b, .kpi.ye-profit.loss label { color: var(--bad); }
+.ye-warn { font-size: 13.5px; }
+.ye-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.ye-card h2 { margin-bottom: 4px; }
+.ye-sec { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 650; color: var(--ink-2); margin: 16px 0 2px; }
+.ye-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.ye-row > span { min-width: 0; flex: 1 1 auto; }
+.ye-row > b { flex: none; text-align: right; }
+.ye-row small { display: block; font-size: 12px; color: var(--ink-2); font-weight: 400; margin-top: 1px; }
+.ye-row b { font-weight: 600; white-space: nowrap; }
+.ye-row.strong { font-weight: 650; }
+.ye-row.strong b { font-weight: 700; }
+.ye-row.muted-row, .ye-row.muted-row b { color: var(--ink-2); font-weight: 500; }
+.ye-row.total { margin-top: 6px; padding-top: 12px; border-top: 2px solid var(--line); border-bottom: 0; font-size: 16px; font-weight: 700; }
+.ye-row.total b { font-size: 19px; font-weight: 700; }
+.ye-row.total.good b { color: var(--good); }
+.ye-row.total.bad b { color: var(--bad); }
+.ye-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.ye-counts > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 9px 12px; }
+.ye-counts b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.ye-counts span { font-size: 12px; color: var(--ink-2); }
+.ye-tax { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: 16px; border: 1px dashed color-mix(in srgb, var(--ink-2) 45%, transparent); background: var(--surface-2); box-shadow: none; }
+.ye-tax > div { flex: 1 1 320px; }
+.ye-tax h2 { margin-bottom: 4px; }
+.ye-tax p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.ye-tax > b { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.ye-months { margin-top: 16px; }
+.ye-table tr.idle td { color: var(--ink-2); }
+.ye-table tr.idle td b { font-weight: 500; }
+
+@media (max-width: 1040px) {
+  .ye-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ye-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .months-tabs { display: flex; width: 100%; }
+  .months-tabs button { flex: 1; padding: 7px 4px; font-size: 13px; }
+  .ye .page-head .toolbar { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ye .page-head .toolbar .btn { justify-content: center; }
+  .ye .page-head .toolbar .btn.primary { order: -1; }
+  .ye-table td { font-size: 13px; }
+  .ye-table th, .ye-table td { padding-left: 4px; padding-right: 4px; }
+  .ye-row.muted-row b { font-size: 13px; }
+  .ye-kpis { gap: 10px; }
+  .ye-kpis .kpi b { font-size: 21px; }
+  .year-select { flex: 1; }
+  .ye-tax > b { font-size: 22px; }
+}
+
+/* Print / Save as PDF: only the summary, light colours, fits A4 and Letter. */
+@media print {
+  @page { margin: 14mm 13mm; }
+  html, html[data-night="1"] {
+    --bg: #ffffff !important; --surface: #ffffff !important; --surface-2: #f3f4f1 !important; --ink: #15191a !important; --ink-2: #555e5b !important;
+    --line: #d8ddd6 !important; --good: #1f6e4c !important; --bad: #a8312c !important; --good-soft: #e5f1ea !important; --bad-soft: #f7e4e1 !important;
+    --warn: #7c4e0c !important; --warn-soft: #f7eedd !important; --shadow: none !important;
+  }
+  html[data-night="1"] { --accent-soft: color-mix(in srgb, var(--accent) 14%, #fff) !important; }
+  html, html[data-night="1"] { color-scheme: light !important; }
+  html, body { background: #fff !important; background-image: none !important; }
+  body { color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 11pt; }
+  .side, .no-print, .toast, .overlay, .page-head .toolbar, .page-head .btn { display: none !important; }
+  .app { display: block !important; min-height: 0; }
+  .main { padding: 0 !important; max-width: none !important; }
+  .print-only { display: block !important; }
+  .ye .page-head { display: none; }
+  .ye-print-head { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  .ye-print-head b { display: block; font-size: 18pt; letter-spacing: -0.02em; }
+  .ye-print-head span { display: block; font-size: 12pt; font-weight: 600; }
+  .ye-print-meta { text-align: right; }
+  .ye-print-head { margin-bottom: 6px !important; }
+  .ye-print-note { font-size: 9pt; color: var(--ink-2); margin: 0 0 12px; }
+  .ye-print-meta span { font-size: 9pt !important; font-weight: 400 !important; color: var(--ink-2); }
+  .card, .kpi { box-shadow: none !important; border: 1px solid var(--line); }
+  .card { padding: 12px 14px; break-inside: avoid; }
+  .ye-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .ye-kpis .kpi { padding: 9px 11px; }
+  .ye-kpis .kpi b { font-size: 15pt; margin-top: 4px; }
+  .ye-kpis .kpi small { font-size: 8pt; }
+  .ye-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ye-row { font-size: 9.5pt; padding: 4px 0; }
+  .ye-row small { font-size: 7.5pt; }
+  .ye-row.total { font-size: 11pt; padding-top: 7px; }
+  .ye-row.total b { font-size: 12pt; }
+  .ye-sec { margin-top: 10px; font-size: 7.5pt; }
+  .ye-counts { margin-top: 8px; }
+  .ye-counts > div { padding: 5px 8px; }
+  .ye-counts b { font-size: 11pt; }
+  .ye-tax { margin-top: 10px; padding: 10px 14px; }
+  .ye-tax p { font-size: 9pt; }
+  .ye-tax > b { font-size: 15pt; }
+  .ye-tax h2, .ye-card h2, .ye-months h2 { font-size: 11.5pt; }
+  .ye-months { margin-top: 10px; break-before: auto; }
+  .ye-months .card-head { margin-bottom: 6px; }
+  .ye-table th { font-size: 7.5pt; padding: 4px 6px; }
+  .ye-table td { font-size: 9pt; padding: 4px 6px; }
+  .ye-table .hide-sm { display: table-cell !important; }
+  .ye-table tr { break-inside: avoid; }
+  .ye-warn { font-size: 9pt; padding: 6px 10px; margin-bottom: 10px; }
+  .ye-range { font-size: 9pt; margin: 0 0 8px; }
+  .footnote { font-size: 8.5pt; margin-top: 10px; }
+  .table-wrap { overflow: visible !important; }
+}
+
 </style>
 </head>
 <body>
@@ -681,6 +796,12 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
         sample ? h('button', { class: 'btn', onclick: async () => { if (await confirmDialog('Load the sample data? This replaces what is in the app now.', 'Load sample')) { onLoadSample(); toast('Sample data loaded'); } } }, 'Load sample data') : null,
         h('button', { class: 'btn danger', onclick: async () => { if (await confirmDialog('Erase everything and start over? This cannot be undone unless you have a backup.', 'Erase everything', true)) { store.reset(); toast('Everything erased'); } } }, icon('trash'), 'Erase everything')));
   }
+  function reviewCard(name) {
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', null, 'Enjoying ' + name + '?')),
+      h('p', { class: 'muted small', style: { marginTop: 0 } }, 'This app is made by a tiny shop. If it helps you, a short review on Etsy makes a real difference. You will find it under You \u203a Purchases and reviews.'),
+      h('div', { class: 'toolbar' }, h('a', { class: 'btn', href: 'https://www.etsy.com/your/purchases', target: '_blank', rel: 'noopener' }, 'Leave a review on Etsy')));
+  }
   function backupReminder(store, days = 30) {
     const st = store.get(); const last = st._lastBackup;
     const hasData = st._savedAt;
@@ -691,7 +812,7 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
   }
 
   window.Kit = { h, s, icon, money, pct, todayISO, parseISO, toISO, addDays, addMonths, daysBetween, fmtDate, monthKey, fmtMonth, uid, sum, round2, num,
-    createStore, download, pickFile, parseCSV, toCSV, toast, openModal, confirmDialog, formModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder,
+    createStore, download, pickFile, parseCSV, toCSV, toast, openModal, confirmDialog, formModal, barChart, donutChart, progress, createApp, themeCard, backupCard, backupReminder, reviewCard,
     setCurrency: (c) => { CURRENCY = c || '$'; } };
 })();
 
@@ -1153,6 +1274,158 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
       .sort((a, b) => b.amount - a.amount);
   }
 
+  /* ---------- year-end summary ---------- */
+  const SUMMARY_NOTE = 'A record-keeping summary to keep or share with your accountant. Not tax advice.';
+  const FEE_TYPES = [
+    { key: 'listingFee', label: 'Listing fees' },
+    { key: 'transactionFee', label: 'Transaction fees' },
+    { key: 'processingFee', label: 'Processing fees' },
+    { key: 'regulatoryFee', label: 'Regulatory fees' },
+    { key: 'offsiteAdsFee', label: 'Offsite Ads fees' }
+  ];
+
+  // Tax season (January to April) looks back at last year; the rest of the year looks at this year.
+  function defaultSummaryYear(todayISO) {
+    const m = /^(\d{4})-(\d{2})/.exec(String(todayISO || ''));
+    if (!m) return new Date().getFullYear();
+    const y = Number(m[1]), mo = Number(m[2]);
+    return mo <= 4 ? y - 1 : y;
+  }
+  function yearMonths(year) {
+    const y = Math.floor(Number(year));
+    return Array.from({ length: 12 }, (_, i) => `${y}-${pad2(i + 1)}`);
+  }
+  // Years that have a sale or an expense, plus the default year, newest first.
+  function summaryYears(sales, expenses, todayISO) {
+    const years = new Set(getAllMonths(sales, expenses).map((k) => Number(k.slice(0, 4))));
+    years.add(defaultSummaryYear(todayISO));
+    return Array.from(years).sort((a, b) => b - a);
+  }
+
+  // Everything the year-end screen, its print-out and its CSV show. Built only from computeOrderLines and summarize,
+  // so every total matches the Months screen for the same twelve months.
+  function yearSummary(state, year, todayISO) {
+    const st = state || {};
+    const sales = st.sales || [], expenses = st.expenses || [], products = st.products || [];
+    const fees = st.settings && st.settings.fees;
+    const y = Math.floor(Number(year));
+    const months = yearMonths(y);
+    const set = new Set(months);
+    const lines = computeOrderLines(sales, products, fees);
+    const totals = summarize(sales, expenses, products, fees, months, lines);
+    const prodById = new Map(products.filter(Boolean).map((p) => [p.id, p]));
+
+    let grossItemSales = 0, discounts = 0, shipping = 0, salesTax = 0, unlinkedLines = 0, missingCostUnits = 0;
+    const feeSums = {}; for (const t of FEE_TYPES) feeSums[t.key] = 0;
+    const dates = [];
+    for (const sale of sales) {
+      if (!set.has(monthKey(sale.date))) continue;
+      const r = lines.get(sale); if (!r) continue;
+      const qty = Math.max(0, Math.floor(safeNum(sale.qty)));
+      const lineGross = round2(Math.max(0, safeNum(sale.price) * qty)); // before any discount
+      grossItemSales = round2(grossItemSales + lineGross);
+      discounts = round2(discounts + round2(lineGross - r.itemsTotal)); // the discount that actually applied (never more than the items)
+      shipping = round2(shipping + r.shipping);
+      salesTax = round2(salesTax + r.salesTax);
+      for (const t of FEE_TYPES) feeSums[t.key] = round2(feeSums[t.key] + r[t.key]);
+      if (!r.linked) unlinkedLines++;
+      else { const p = prodById.get(sale.productId); if (p && safeNum(p.unitCost) <= 0) missingCostUnits += qty; }
+      dates.push(String(sale.date));
+    }
+    let expenseCount = 0;
+    const byCat = {}; for (const c of EXPENSE_CATEGORIES) byCat[c] = 0;
+    for (const e of expenses) {
+      if (!set.has(monthKey(e.date))) continue;
+      const cat = EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Other';
+      byCat[cat] = round2(byCat[cat] + safeNum(e.amount));
+      expenseCount++;
+      dates.push(String(e.date));
+    }
+    dates.sort();
+
+    const today = String(todayISO || '');
+    const curYear = Number(today.slice(0, 4));
+    const yearToDate = y === curYear;
+    const curMonth = monthKey(today);
+    const monthly = months.map((m) => ({ month: m, ...summarize(sales, expenses, products, fees, [m], lines) }))
+      .map((m) => ({ ...m, active: m.salesCount > 0 || m.expenseTotal !== 0 }))
+      // the current year lists months up to this one (and any later month that already has records)
+      .filter((m) => !yearToDate || m.month <= curMonth || m.active);
+
+    return {
+      year: y,
+      months,
+      hasData: totals.salesCount > 0 || expenseCount > 0,
+      yearToDate,
+      throughDate: yearToDate ? today : `${y}-12-31`,
+      firstDate: dates[0] || null,
+      lastDate: dates[dates.length - 1] || null,
+      grossItemSales,
+      discounts,
+      shipping,
+      grossSales: totals.gross,
+      refundsTracked: false, // the app has no refund records; the Etsy statement is the source for refunds
+      salesTax,
+      fees: FEE_TYPES.map((t) => ({ key: t.key, label: t.label, value: feeSums[t.key] })),
+      feesTotal: totals.fees,
+      kept: totals.net,
+      productCosts: totals.productCosts,
+      expenses: EXPENSE_CATEGORIES.map((c) => ({ category: c, amount: byCat[c] })).filter((x) => x.amount !== 0),
+      expenseTotal: totals.expenseTotal,
+      expenseCount,
+      costs: totals.costs,
+      profit: totals.profit,
+      margin: totals.margin,
+      orders: totals.orderCount,
+      units: totals.units,
+      saleLines: totals.salesCount,
+      unlinkedLines,
+      missingCostUnits,
+      monthly
+    };
+  }
+
+  // Two plain tables for a spreadsheet: the summary lines, then the months. Amounts are plain numbers with 2 decimals.
+  function yearSummaryTables(sum, shopName) {
+    const n2 = (v) => round2(safeNum(v)).toFixed(2);
+    const pctTxt = (r) => (safeNum(r) * 100).toFixed(1) + '%';
+    const lines = [];
+    const add = (section, item, amount) => lines.push({ Section: section, Item: item, Amount: amount });
+    add('About', 'Shop', shopName || '');
+    add('About', 'Year', String(sum.year));
+    add('About', 'Covers', `${sum.year}-01-01 to ${sum.throughDate}${sum.yearToDate ? ' (year to date)' : ''}`);
+    add('About', 'Note', SUMMARY_NOTE);
+    add('Sales', 'Gross item sales (before discounts)', n2(sum.grossItemSales));
+    add('Sales', 'Discounts', n2(sum.discounts));
+    add('Sales', 'Shipping charged', n2(sum.shipping));
+    add('Sales', 'Gross sales (items after discounts + shipping)', n2(sum.grossSales));
+    add('Sales', 'Refunds', 'Not tracked in this app (see your Etsy statement)');
+    add('Sales tax', 'Sales tax collected (collected and remitted by Etsy, not your income)', n2(sum.salesTax));
+    for (const f of sum.fees) add('Etsy fees', f.label, n2(f.value));
+    add('Etsy fees', 'Total Etsy fees', n2(sum.feesTotal));
+    add('Result', 'What you kept (gross sales minus Etsy fees)', n2(sum.kept));
+    add('Costs', 'Cost of goods (product costs)', n2(sum.productCosts));
+    for (const e of sum.expenses) add('Other expenses', e.category, n2(e.amount));
+    add('Other expenses', 'Total other expenses', n2(sum.expenseTotal));
+    add('Costs', 'Total costs', n2(sum.costs));
+    add('Result', 'Net profit', n2(sum.profit));
+    add('Result', 'Margin (net profit / gross sales)', pctTxt(sum.margin));
+    add('Counts', 'Orders', String(sum.orders));
+    add('Counts', 'Units sold', String(sum.units));
+    add('Counts', 'Sale lines', String(sum.saleLines));
+
+    const mHeaders = ['Month', 'Gross sales', 'Etsy fees', 'What you kept', 'Product costs', 'Other expenses', 'Net profit', 'Orders', 'Units'];
+    const mRows = sum.monthly.map((m) => ({
+      Month: m.month, 'Gross sales': n2(m.gross), 'Etsy fees': n2(m.fees), 'What you kept': n2(m.net), 'Product costs': n2(m.productCosts),
+      'Other expenses': n2(m.expenseTotal), 'Net profit': n2(m.profit), Orders: String(m.orderCount), Units: String(m.units)
+    }));
+    mRows.push({
+      Month: 'TOTAL', 'Gross sales': n2(sum.grossSales), 'Etsy fees': n2(sum.feesTotal), 'What you kept': n2(sum.kept), 'Product costs': n2(sum.productCosts),
+      'Other expenses': n2(sum.expenseTotal), 'Net profit': n2(sum.profit), Orders: String(sum.orders), Units: String(sum.units)
+    });
+    return [{ headers: ['Section', 'Item', 'Amount'], rows: lines }, { headers: mHeaders, rows: mRows }];
+  }
+
   /* ---------- CSV import (Etsy "Order Items") ---------- */
   const IMPORT_COLUMNS = {
     date: { label: 'Date', aliases: ['Sale Date', 'Date Paid', 'Order Date'] },
@@ -1408,6 +1681,13 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
     getMonthsData,
     periodMonths,
     getExpenseByCategory,
+    SUMMARY_NOTE,
+    FEE_TYPES,
+    defaultSummaryYear,
+    yearMonths,
+    summaryYears,
+    yearSummary,
+    yearSummaryTables,
     importCSV,
     applyImport,
     exportMonthsCSV,
@@ -1579,7 +1859,7 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
   };
 
   /* ---------- UI state that should survive a re-render but not be saved ---------- */
-  const ui = { dashPeriod: null, salesMonth: 'all', salesQ: '', expMonth: 'all' };
+  const ui = { dashPeriod: null, salesMonth: 'all', salesQ: '', expMonth: 'all', monthsView: 'months', yeYear: null };
 
   /* ---------- helpers ---------- */
   const fm = (n) => money(n, { cents: true });
@@ -2050,13 +2330,149 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
       h('div', { class: 'exp-grid' }, listCard, catCard));
   }
 
+  /* ---------- Year-end summary (a view of the Months screen) ---------- */
+  function monthsViewTabs(app) {
+    const set = (v) => { ui.monthsView = v; app.render(); window.scrollTo(0, 0); };
+    return h('div', { class: 'seg months-tabs no-print', role: 'group', 'aria-label': 'View' },
+      [['months', 'Month by month'], ['year', 'Year-end summary']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(ui.monthsView === id), onclick: () => set(id) }, label)));
+  }
+
+  function renderYearEnd({ state, app }) {
+    const today = todayISO();
+    const years = PL.summaryYears(state.sales, state.expenses, today);
+    if (!ui.yeYear || !years.includes(ui.yeYear)) ui.yeYear = PL.defaultSummaryYear(today);
+    const year = ui.yeYear;
+    const y = PL.yearSummary(state, year, today);
+    const shop = state.settings.shopName || '';
+    const longDate = (iso) => fmtDate(iso, { month: 'long', day: 'numeric', year: 'numeric' });
+    const covers = y.yearToDate ? `January 1 – ${longDate(today)} (year to date)` : `January 1 – December 31, ${year}`;
+
+    const yearSel = h('select', { class: 'inline month-select year-select', 'aria-label': 'Year', onchange: (e) => { ui.yeYear = Number(e.target.value); app.render(); } },
+      years.map((yy) => h('option', { value: String(yy) }, String(yy))));
+    yearSel.value = String(year);
+
+    const doPrint = () => {
+      const old = document.title;
+      document.title = `${shop ? shop + ' ' : ''}Year-end summary ${year}`;
+      const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      window.print();
+      setTimeout(restore, 1000);
+    };
+    const doCSV = () => {
+      const csv = PL.yearSummaryTables(y, shop).map((t) => Kit.toCSV(t.headers, t.rows)).join('\r\n\r\n');
+      download(`shop-profit-year-end-${year}.csv`, csv, 'text/csv');
+      toast(`Year-end summary for ${year} downloaded`);
+    };
+
+    const head = h('div', { class: 'page-head' },
+      h('div', null, h('h1', null, 'Year-end summary'), h('p', null, PL.SUMMARY_NOTE)),
+      y.hasData ? h('div', { class: 'toolbar no-print' },
+        h('button', { class: 'btn', onclick: doCSV }, icon('download'), 'Download CSV'),
+        h('button', { class: 'btn primary', onclick: doPrint }, icon('receipt'), 'Print / Save as PDF')) : null);
+    const controls = h('div', { class: 'dash-controls no-print' }, monthsViewTabs(app), yearSel, h('span', { class: 'period-cap' }, y.hasData ? covers : ''));
+
+    if (!y.hasData) {
+      const any = state.sales.length || state.expenses.length;
+      return h('div', null, head, controls,
+        h('div', { class: 'card' }, h('div', { class: 'empty' },
+          h('b', null, `Nothing recorded for ${year} yet`),
+          any ? `There are no sales or expenses dated in ${year}. Pick another year above, or add them on the Sales and Expenses screens.`
+            : 'Add your sales and expenses, and this page turns them into a year-end summary you can print or download.',
+          !any ? h('div', { class: 'empty-actions' },
+            h('button', { class: 'btn primary', onclick: () => saleModal(store) }, icon('plus'), 'Add a sale'),
+            h('button', { class: 'btn', onclick: () => importFlow(store) }, icon('upload'), 'Import Etsy CSV')) : null)));
+    }
+
+    const row = (label, val, cls, sub) => h('div', { class: 'ye-row' + (cls ? ' ' + cls : '') }, h('span', null, label, sub ? h('small', null, sub) : null), h('b', { class: 'num' }, val));
+    const minus = (n) => (n > 0 ? '−' + fm(n) : fm(0));
+    const shownFees = y.fees.filter((f) => f.key !== 'regulatoryFee' || f.value !== 0);
+
+    const salesCard = h('div', { class: 'card ye-card' },
+      h('h2', null, 'Sales and Etsy fees'),
+      h('h3', { class: 'ye-sec' }, 'Sales'),
+      row('Gross item sales', fm(y.grossItemSales), '', 'Price × quantity, before discounts'),
+      row('Discounts', minus(y.discounts)),
+      row('Shipping charged', fm(y.shipping)),
+      row('Gross sales', fm(y.grossSales), 'strong', 'Same as Gross sales on the Months screen'),
+      row('Refunds', 'Not tracked', 'muted-row', 'This app does not record refunds. Check your Etsy statement.'),
+      h('h3', { class: 'ye-sec' }, 'Etsy fees'),
+      shownFees.map((f) => row(f.label, minus(f.value))),
+      row('Total Etsy fees', minus(y.feesTotal), 'strong'),
+      row('What you kept', fm(y.kept), 'total', 'Gross sales minus Etsy fees'));
+
+    const costsCard = h('div', { class: 'card ye-card' },
+      h('h2', null, 'Costs and profit'),
+      h('h3', { class: 'ye-sec' }, 'Cost of goods'),
+      row('Product costs', minus(y.productCosts), '', `${plural(y.units, 'unit')} at each product’s unit cost`),
+      h('h3', { class: 'ye-sec' }, 'Other expenses'),
+      y.expenses.length ? y.expenses.map((e) => row(e.category, minus(e.amount))) : row('No expenses recorded', fm(0), 'muted-row'),
+      row('Total other expenses', minus(y.expenseTotal), 'strong'),
+      row('Total costs', minus(y.costs), 'strong'),
+      row('Net profit', fm(y.profit), 'total ' + tone(y.profit), 'What you kept, minus all costs'),
+      h('div', { class: 'ye-counts' },
+        h('div', null, h('b', { class: 'num' }, String(y.orders)), h('span', null, y.orders === 1 ? 'order' : 'orders')),
+        h('div', null, h('b', { class: 'num' }, String(y.units)), h('span', null, 'units sold')),
+        h('div', null, h('b', { class: 'num ' + tone(y.margin) }, pct(y.margin, 1)), h('span', null, 'margin'))));
+
+    const taxCard = h('div', { class: 'card ye-tax' },
+      h('div', null, h('h2', null, 'Sales tax collected'), h('p', null, 'Collected and remitted by Etsy. It is not your income, and it is not included in any number above.')),
+      h('b', { class: 'num' }, fm(y.salesTax)));
+
+    const warn = [];
+    if (y.unlinkedLines) warn.push(`${plural(y.unlinkedLines, 'sale line')} ${y.unlinkedLines === 1 ? 'has' : 'have'} no product linked`);
+    if (y.missingCostUnits) warn.push(`${plural(y.missingCostUnits, 'unit')} sold ${y.missingCostUnits === 1 ? 'has' : 'have'} no unit cost`);
+
+    const tbl = h('div', { class: 'card ye-months' },
+      h('div', { class: 'card-head' }, h('div', null, h('h2', null, 'Month by month'), h('p', { class: 'sub' }, `${year}${y.yearToDate ? ', so far' : ''}`))),
+      h('div', { class: 'table-wrap' }, h('table', { class: 'list ye-table' },
+        h('thead', null, h('tr', null, th('Month'), th('Gross sales', 'r'), th('Etsy fees', 'r'), th('Product costs', 'r hide-sm'), th('Expenses', 'r hide-sm'), th('Net profit', 'r'), th('Orders', 'r hide-sm'))),
+        h('tbody', null, y.monthly.map((m) => h('tr', { class: m.active ? null : 'idle' },
+          h('td', { class: 'nowrap' }, h('b', { class: 'hide-sm' }, PL.fmtMonth(m.month, { month: 'long' })), h('b', { class: 'show-sm' }, PL.fmtMonth(m.month, { month: 'short' }))),
+          h('td', { class: 'r num' }, m.active ? fm(m.gross) : '—'),
+          h('td', { class: 'r num' }, m.active ? fm(m.fees) : '—'),
+          h('td', { class: 'r num hide-sm' }, m.active ? fm(m.productCosts) : '—'),
+          h('td', { class: 'r num hide-sm' }, m.active ? fm(m.expenseTotal) : '—'),
+          h('td', { class: 'r num' }, m.active ? h('b', { class: tone(m.profit) }, fm(m.profit)) : '—'),
+          h('td', { class: 'r num hide-sm' }, m.active ? String(m.orderCount) : '—')))),
+        h('tfoot', null, h('tr', null,
+          h('td', null, 'Total'),
+          h('td', { class: 'r num' }, fm(y.grossSales)),
+          h('td', { class: 'r num' }, fm(y.feesTotal)),
+          h('td', { class: 'r num hide-sm' }, fm(y.productCosts)),
+          h('td', { class: 'r num hide-sm' }, fm(y.expenseTotal)),
+          h('td', { class: 'r num' }, h('span', { class: tone(y.profit) }, fm(y.profit))),
+          h('td', { class: 'r num hide-sm' }, String(y.orders)))))));
+
+    const kpi = (label, node, sub, cls) => h('div', { class: 'kpi' + (cls ? ' ' + cls : '') }, h('label', null, label), h('b', null, node), sub ? h('small', null, sub) : null);
+    return h('div', { class: 'ye' },
+      head, controls,
+      h('div', { class: 'ye-print-head print-only' },
+        h('div', null, h('b', null, shop || 'Shop Profit Desk'), h('span', null, `Year-end summary ${year}`)),
+        h('div', { class: 'ye-print-meta' }, h('span', null, covers), h('span', null, `Prepared ${longDate(today)} with Shop Profit Desk`))),
+      h('p', { class: 'ye-print-note print-only' }, PL.SUMMARY_NOTE),
+      y.firstDate && y.firstDate.slice(5) > '01-31' ? h('p', { class: 'ye-range' }, `Your records for ${year} start ${longDate(y.firstDate)}.`) : null,
+      h('div', { class: 'ye-kpis' },
+        kpi('Gross sales', moneyNode(y.grossSales), `${plural(y.orders, 'order')} · ${plural(y.units, 'unit')}`),
+        kpi('Etsy fees', moneyNode(y.feesTotal), y.grossSales > 0 ? `${pct(y.feesTotal / y.grossSales, 1)} of gross sales` : '—'),
+        kpi('Your costs', moneyNode(y.costs), 'Products and other expenses'),
+        kpi('Net profit', moneyNode(y.profit), `${pct(y.margin, 1)} margin`, 'ye-profit' + (y.profit < 0 ? ' loss' : ''))),
+      warn.length ? h('div', { class: 'banner ye-warn' }, h('span', null, warn.join(' and ') + ', so cost of goods may be too low. You can fix this on the Products and Sales screens.')) : null,
+      h('div', { class: 'ye-grid' }, salesCard, costsCard),
+      taxCard,
+      tbl,
+      h('p', { class: 'footnote' }, PL.SUMMARY_NOTE + ' ' + FOOTNOTE));
+  }
+
   /* ---------- Months ---------- */
-  function renderMonths({ state }) {
+  function renderMonths({ state, app }) {
+    if (ui.monthsView === 'year') return renderYearEnd({ state, app });
     const data = PL.getMonthsData(state.sales, state.expenses, state.products, state.settings.fees);
     const t = PL.summarize(state.sales, state.expenses, state.products, state.settings.fees, null);
     return h('div', null,
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Months'), h('p', null, 'Profit and loss, month by month')),
         data.length ? h('button', { class: 'btn', onclick: () => { download(`shop-profit-months-${todayISO()}.csv`, PL.exportMonthsCSV(data), 'text/csv'); toast('Months exported'); } }, icon('download'), 'Export CSV') : null),
+      h('div', { class: 'dash-controls' }, monthsViewTabs(app)),
       h('div', { class: 'card' }, data.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'list months-table' },
         h('thead', null, h('tr', null, th('Month'), th('Gross sales', 'r'), th('Etsy fees', 'r hide-sm'), th('What you kept', 'r hide-sm'), th('Your costs', 'r hide-sm'), th('Profit', 'r'), th('Margin', 'r'))),
         h('tbody', null, data.map((m) => h('tr', null,
@@ -2120,7 +2536,7 @@ input.search { flex: 1; width: auto; max-width: 320px; min-width: 140px; padding
         h('div', { class: 'fee-grid' }, feeDefs.map(feeField))),
       h('div', { class: 'grid g2', style: { marginTop: '16px' } },
         themeCard(store, COLORWAYS, getSettings, setSettings),
-        backupCard(store, { filePrefix: 'shop-profit', sample: true, onLoadSample: window.__loadSample })));
+        backupCard(store, { filePrefix: 'shop-profit', sample: true, onLoadSample: window.__loadSample }), Kit.reviewCard('Shop Profit Desk')));
   }
 
   /* ---------- App ---------- */
